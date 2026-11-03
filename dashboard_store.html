@@ -794,7 +794,7 @@ function posRender(){
   box.innerHTML=L.length? L.map(p=>{
     const inCart=POS.cart[p.id]||0, out=(+p.stock||0)<=0, c=CAT_AR[p.category]||CAT_AR.other;
     let aff='';
-    if(S&&!out){ const left=(+S.points||0)-cartTotal()+(inCart*p.price); aff=left>=p.price?'<div class="paff ok">✅ '+(isGirls(S.branch)?'رصيدها':'رصيده')+' يكفي</div>':'<div class="paff no">⏳ ناقص '+fmtN(p.price-Math.max(0,left))+' نقطة</div>'; }
+    if(S&&!out){ const left=(+S.points||0)-cartTotal()+(inCart*p.price); aff=left>=p.price?'<div class="paff ok">✅ '+(isGirls(S.branch)?'رصيدها':'رصيده')+' يكفي</div>':'<div class="paff no">⏳ ناقص '+fmtN(p.price-left)+' نقطة</div>'; }
     return '<div class="pcard'+(out?' out':'')+'"><div class="pimg">'+pImgHtml(p)
       +'<div class="pbadge">'+(hot.has(p.id)?'<span class="pb hot">🔥 الأكثر مبيعاً</span>':'')+(out?'<span class="pb out">نفد</span>':'')+(!hot.has(p.id)&&!out&&isNewP(p)?'<span class="pb new">جديد</span>':'')+'</div>'
       +'<span class="pcat">'+c[2]+' '+c[1]+'</span></div>'
@@ -919,13 +919,13 @@ function adjPrev(){
   const S=POS.sel, v=toInt(($('adj-pts')||{}).value), el=$('adj-prev'); if(!el) return;
   if(!v||v<1){ el.innerHTML=''; return; }
   const aft=(+S.points||0)+ADJ.sign*v;
-  el.innerHTML=aft<0?'<span style="color:var(--red);font-weight:800;">⚠️ الرصيد مش كفاية للخصم ده</span>':'الرصيد بعدها: <b>'+fmtN(aft)+'</b> نقطة';
+  el.innerHTML=aft<0?'<span style="color:var(--red);font-weight:800;">الرصيد بعدها: '+fmtN(aft)+' (بالسالب — بيتعوّض لما ياخد نقاط)</span>':'الرصيد بعدها: <b>'+fmtN(aft)+'</b> نقطة';   // (دفعة ٣٨)
 }
 function adjNext(){
   adjKeep(); const S=POS.sel, v=ADJ.pts, r=cleanName(ADJ.reason).replace(/\s+/g,' ');
   if(!v||v<1||v>10000){ showToast('⚠️ عدد النقاط من ١ لـ ١٠٠٠٠'); return; }
   if(r.length<2){ showToast('⚠️ اكتب السبب'); return; }
-  if(ADJ.sign<0&&v>(+S.points||0)){ showToast('⚠️ الرصيد '+fmtN(S.points)+' بس — مينفعش تخصم أكتر منه'); return; }
+  // (دفعة ٣٨) الخصم متاح حتى لو الرصيد مش مكفّي — الرصيد بيبقى بالسالب (الشراء من السوق لسه بالرصيد بس)
   ADJ.reason=r; ADJ.step=2; adjRender();
 }
 async function adjSave(){

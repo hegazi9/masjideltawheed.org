@@ -1611,8 +1611,8 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
     <div class="sb-item" onclick="nav(this,'stats')">
       <span class="sb-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx="1"/><rect x="12" y="7" width="3" height="10" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg></span> الإحصاءات
     </div>
-    <div class="sb-item" onclick="nav(this,'exams')" style="display:none;">
-      <span class="sb-icon">✍️</span> الامتحانات
+    <div class="sb-item" onclick="nav(this,'exams')">
+      <span class="sb-icon">📝</span> نماذج الاختبارات
     </div>
     <div class="sb-item" onclick="nav(this,'media')">
       <span class="sb-icon">🎥</span> المرئيات
@@ -2904,13 +2904,19 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
 <!-- ══ MODAL: EDIT CIRCLE ══ -->
 
 <!-- ══ PAGE: STATS ══ -->
-<!-- ══ PAGE: EXAMS ══ -->
+<!-- ══ PAGE: نماذج الاختبارات (دفعة ٣٨) ══ -->
 <div id="page-exams" class="page">
-  <div class="section-title">✍️ الامتحانات</div>
-  <div class="card"><div class="card-body" style="text-align:center;padding:40px;">
-    <div style="font-size:3rem;margin-bottom:12px;">✍️</div>
-    <div style="font-size:1rem;color:var(--mid);">سيتم بناء هذا القسم قريباً</div>
-  </div></div>
+  <div class="card">
+    <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+      <div class="card-title">📝 نماذج الاختبارات — <span id="ef-term-lbl" style="color:var(--jade);"></span></div>
+      <button class="btn btn-primary btn-sm" onclick="efNew()">➕ نموذج جديد</button>
+    </div>
+    <div class="card-body">
+      <div style="font-size:.8rem;color:var(--mid);margin-bottom:12px;line-height:1.8;">اعمل نموذج الاختبار الشهري أو الربع سنوي زي جوجل فورم: الأسئلة (اختيار من متعدد • صح وخطأ • إجابة قصيرة • مقالي) + نموذج الإجابة + درجة كل سؤال. بعد «نشر» يظهر لمعلمين الشعب في يوم الاختبار يستعينوا بيه ويطبعوه. الدورة من القايمة فوق.</div>
+      <div id="ef-filters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+      <div id="ef-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
+    </div>
+  </div>
 </div>
 
 <!-- ══ PAGE: GOLDEN ══ -->
@@ -5824,7 +5830,7 @@ const PAGE_TITLES = {
   'rep-students':'👨‍🎓 تقارير الطلاب','rep-teachers':'👨‍🏫 تقارير المعلمين','rep-circles':'🕌 تقارير الحلقات',
   'rep-lessons':'📝 مراجعة تحضير الدروس',
   'rep-summaries':'📝 مراجعة تلخيصات الدورات',
-  exams:'✍️ الامتحانات',golden:'🏅 السجل الذهبي',cards:'🪪 بطاقات الطلاب',
+  exams:'📝 نماذج الاختبارات',golden:'🏅 السجل الذهبي',cards:'🪪 بطاقات الطلاب',
   reading:'🎥 المقرأة الإلكترونية',library:'📚 المكتبة',finance:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg> الشؤون المالية',
   'fin-rev':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 14v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M4 14h4l1.2 2h5.6l1.2-2h4"/></svg> الواردات','fin-exp':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M12 16V6"/><path d="m8 10 4-4 4 4"/><path d="M4 14v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M4 14h4l1.2 2h5.6l1.2-2h4"/></svg> المصروفات',
   'fin-don':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> التبرعات','fin-spon':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg> الكفالات','fin-subs':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M21.42 10.92 12 6 2.58 10.92 12 15.84z"/><path d="M6 13.1V17c0 1.66 2.69 3 6 3s6-1.34 6-3v-3.9"/><path d="M22 11v5"/></svg> اشتراكات الطلاب',
@@ -7348,6 +7354,387 @@ function closeMediaVideo(){
 }
 
 function closeAllModalsSafe(){ document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open')); }
+
+// ══════════════════════════════════════════════════════════════
+// 📝 (دفعة ٣٨) نماذج الاختبارات — عرض الورقة + الطباعة (مشتركة: المدير • المشرف • المعلم)
+// السؤال: {type:'mcq'|'tf'|'short'|'essay', text, options[], answer, points}
+// ══════════════════════════════════════════════════════════════
+const EF_SUBJ={quran:'القرآن',hifz:'الحفظ',review:'المراجعة',manhaj:'المنهج المصاحب',tajweed:'التجويد',activity:'النشاط التربوي',other:'أخرى'};
+const EF_QTYPES=[['mcq','اختيار من متعدد'],['tf','صح أو خطأ'],['short','إجابة قصيرة'],['essay','سؤال مقالي']];
+const EF_LETTERS=['أ','ب','ج','د','هـ','و','ز','ح'];
+function efAr(n){ return String(n==null?'':n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+function efEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function efNl(v){ return efEsc(v).replace(/\n/g,'<br>'); }
+function efDate(iso){ if(!iso) return ''; const d=new Date(String(iso).slice(0,10)+'T00:00:00'); return ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]+' '+efAr(d.getDate())+'/'+efAr(d.getMonth()+1)+'/'+efAr(d.getFullYear()); }
+function efQPts(q){ const p=+((q&&q.points)||0); return isFinite(p)&&p>0?p:0; }
+function efTotal(qs){ return (qs||[]).reduce((s,q)=>s+efQPts(q),0); }
+function efSubjLbl(k){ return EF_SUBJ[k]||k||''; }
+// ورقة الاختبار — withAns: نموذج الإجابة (للمعلم) • من غيرها: ورقة الطالب
+function efSheetHtml(f, withAns, brNames){
+  const qs=Array.isArray(f.questions)?f.questions:[];
+  const head='<div class="efs-head"><div><div class="efs-sch">مدرسة التوحيد القرآنية — إصلاح حياة</div>'
+    +'<div class="efs-title">'+efEsc(f.title||'نموذج اختبار')+'</div>'
+    +'<div class="efs-meta">'+[f.exam_kind?efEsc(f.exam_kind):'', f.exam_date?efDate(f.exam_date):'', f.subject?('المادة: '+efEsc(efSubjLbl(f.subject))):'',
+       (brNames&&brNames.length)?('الشعب: '+efEsc(brNames.join('، '))):'', f.duration_min?('الزمن: '+efAr(f.duration_min)+' دقيقة'):''].filter(Boolean).join(' • ')+'</div></div>'
+    +'<div class="efs-total"><b>'+efAr(efTotal(qs))+'</b><small>الدرجة</small></div></div>'
+    +(withAns?'<div class="efs-key">✅ نموذج الإجابة — للمعلم</div>'
+      :'<div class="efs-stu"><span>اسم '+'الطالب: ............................................</span><span>الحلقة: ......................</span><span>الدرجة: ........ / '+efAr(efTotal(qs))+'</span></div>')
+    +(f.notes?'<div class="efs-notes">📌 '+efNl(f.notes)+'</div>':'');
+  const body=qs.map((q,i)=>{
+    let h='<div class="efs-q"><div class="efs-qh"><span class="efs-qn">'+efAr(i+1)+'</span><div class="efs-qt">'+efNl(q.text||'')+'</div>'
+      +'<span class="efs-qp">'+efAr(efQPts(q))+' '+(efQPts(q)>2&&efQPts(q)<11?'درجات':'درجة')+'</span></div>';
+    if(q.type==='mcq'){
+      h+='<div class="efs-opts">'+(q.options||[]).map((o,j)=>{ const ok=withAns&&+q.answer===j;
+        return '<div class="efs-opt'+(ok?' ok':'')+'"><span class="efs-ol">'+(EF_LETTERS[j]||efAr(j+1))+'</span>'+efEsc(o)+(ok?' ✔':'')+'</div>'; }).join('')+'</div>';
+    }else if(q.type==='tf'){
+      const a=q.answer===true||q.answer==='true', b=q.answer===false||q.answer==='false';
+      h+='<div class="efs-opts"><div class="efs-opt'+(withAns&&a?' ok':'')+'"><span class="efs-ol">○</span>صح'+(withAns&&a?' ✔':'')+'</div>'
+        +'<div class="efs-opt'+(withAns&&b?' ok':'')+'"><span class="efs-ol">○</span>خطأ'+(withAns&&b?' ✔':'')+'</div></div>';
+    }else{
+      if(withAns) h+='<div class="efs-ans"><b>الإجابة النموذجية:</b> '+(String(q.answer||'').trim()?efNl(q.answer):'<span style="color:#8ea598;">—</span>')+'</div>';
+      else h+='<div class="efs-lines">'+'<div></div>'.repeat(q.type==='essay'?5:2)+'</div>';
+    }
+    return h+'</div>';
+  }).join('');
+  return '<div class="efs">'+head+(qs.length?body:'<div style="padding:24px;text-align:center;color:#8ea598;">مفيش أسئلة لسه</div>')+'</div>';
+}
+const EF_SHEET_CSS='.efs{font-family:Tajawal,sans-serif;color:#1a1a1a;direction:rtl;}'
+  +'.efs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:2.5px solid #0f2318;padding-bottom:10px;margin-bottom:12px;}'
+  +'.efs-sch{font-family:Amiri,serif;color:#2d7a50;font-size:.92rem;}'
+  +'.efs-title{font-family:Amiri,serif;font-size:1.35rem;font-weight:700;color:#0f2318;margin-top:2px;}'
+  +'.efs-meta{font-size:.78rem;color:#4a5e52;margin-top:4px;line-height:1.8;}'
+  +'.efs-total{min-width:74px;text-align:center;border:2px solid #c8920a;border-radius:12px;padding:6px 8px;color:#c8920a;}'
+  +'.efs-total b{display:block;font-size:1.4rem;font-weight:900;line-height:1.1;}.efs-total small{font-size:.68rem;}'
+  +'.efs-key{background:#e8f5ee;color:#1e5c36;font-weight:800;font-size:.84rem;padding:7px 12px;border-radius:9px;margin-bottom:10px;}'
+  +'.efs-stu{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.84rem;margin-bottom:10px;}'
+  +'.efs-notes{background:#fdf3dc;color:#7a5200;font-size:.82rem;padding:8px 12px;border-radius:9px;margin-bottom:12px;line-height:1.8;}'
+  +'.efs-q{border:1px solid #dce8e0;border-radius:11px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid;}'
+  +'.efs-qh{display:flex;align-items:flex-start;gap:10px;}'
+  +'.efs-qn{min-width:26px;height:26px;border-radius:50%;background:#0f2318;color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;}'
+  +'.efs-qt{flex:1;font-weight:700;font-size:.95rem;line-height:1.8;}'
+  +'.efs-qp{white-space:nowrap;font-size:.72rem;font-weight:800;color:#c8920a;background:#fdf3dc;border-radius:99px;padding:2px 9px;}'
+  +'.efs-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:8px 36px 2px 0;}'
+  +'.efs-opt{border:1px solid #dce8e0;border-radius:8px;padding:6px 9px;font-size:.86rem;display:flex;gap:7px;align-items:center;}'
+  +'.efs-opt.ok{background:#e8f5ee;border-color:#52a876;color:#1e5c36;font-weight:800;}'
+  +'.efs-ol{font-weight:800;color:#2d7a50;min-width:14px;}'
+  +'.efs-ans{margin:8px 36px 2px 0;background:#e8f5ee;border-radius:8px;padding:7px 10px;font-size:.86rem;line-height:1.8;color:#1e5c36;}'
+  +'.efs-lines{margin:8px 36px 2px 0;}.efs-lines div{border-bottom:1px dotted #8ea598;height:26px;}';
+function efPrint(f, withAns, brNames){
+  const w=window.open('','_blank');
+  if(!w){ if(typeof showToast==='function') showToast('⚠️ المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة'); return; }
+  w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>'+efEsc(f.title||'نموذج اختبار')+'</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">'
+    +'<style>@page{size:A4;margin:14mm;}body{margin:0;padding:18px;background:#fff;}'+EF_SHEET_CSS+'</style></head><body>'
+    +efSheetHtml(f, withAns, brNames)+'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},400);};</scr'+'ipt></body></html>');
+  w.document.close();
+}
+function efEnsureStyle(){
+  if(document.getElementById('ef-css')) return;
+  const st=document.createElement('style'); st.id='ef-css';
+  st.textContent=EF_SHEET_CSS
+    +'.ef-ov{position:fixed;inset:0;background:rgba(15,35,24,.55);z-index:10050;display:none;align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto;font-family:Tajawal,sans-serif;direction:rtl;}'
+    +'.ef-ov.open{display:flex;}'
+    +'.ef-box{background:var(--white,#fff);border-radius:16px;width:100%;max-width:880px;box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden;margin:auto 0;}'
+    +'.ef-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;color:#fff;background:linear-gradient(135deg,var(--forest,#0f2318),var(--emerald,#1e5c36));}'
+    +'.ef-bh b{font-size:.98rem;}.ef-x{background:rgba(255,255,255,.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.15rem;}'
+    +'.ef-bb{padding:16px 18px;max-height:76vh;overflow-y:auto;}'
+    +'.ef-bf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid var(--border,#dce8e0);background:var(--bg,#f5f7f5);}'
+    +'.ef-in{font-family:Tajawal,sans-serif;font-size:.86rem;padding:8px 11px;border:1.5px solid var(--border,#dce8e0);border-radius:9px;background:var(--white,#fff);color:var(--ink,#1a1a1a);width:100%;box-sizing:border-box;}'
+    +'.ef-in:focus{outline:none;border-color:var(--jade,#2d7a50);}'
+    +'.ef-lbl{display:block;font-size:.76rem;font-weight:800;color:var(--forest,#0f2318);margin-bottom:4px;}'
+    +'.ef-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}'
+    +'.ef-card{border:1.5px solid var(--border,#dce8e0);border-right:5px solid var(--jade,#2d7a50);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--white,#fff);}'
+    +'.ef-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;border:1.5px solid var(--border,#dce8e0);font-size:.78rem;font-weight:700;cursor:pointer;background:var(--white,#fff);color:var(--mid,#4a5e52);}'
+    +'.ef-chip.on{background:var(--jade,#2d7a50);border-color:var(--jade,#2d7a50);color:#fff;}'
+    +'.ef-fc{border:1px solid var(--border,#dce8e0);border-radius:14px;padding:14px;background:var(--white,#fff);box-shadow:var(--shadow,0 2px 16px rgba(15,35,24,.08));display:flex;flex-direction:column;gap:8px;}'
+    +'.ef-fc-t{font-weight:800;color:var(--forest,#0f2318);font-size:.95rem;line-height:1.5;}'
+    +'.ef-fc-m{font-size:.74rem;color:var(--mid,#4a5e52);line-height:1.8;}'
+    +'.ef-fc-a{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;}'
+    +'.ef-opt-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}'
+    +'.ef-opt-row input[type=radio]{width:18px;height:18px;accent-color:var(--jade,#2d7a50);flex-shrink:0;}'
+    +'@media(max-width:600px){.ef-bb{padding:12px;max-height:70vh;}.efs-opts,.efs-ans,.efs-lines{margin-right:0;}}';
+  document.head.appendChild(st);
+}
+// نافذة عامة (عرض النموذج)
+function efViewer(f, brNames){
+  efEnsureStyle();
+  let ov=document.getElementById('ef-view');
+  if(!ov){ ov=document.createElement('div'); ov.id='ef-view'; ov.className='ef-ov'; document.body.appendChild(ov);
+    ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); }); }
+  window._efView={f, brNames, ans:true};
+  const draw=()=>{ const V=window._efView;
+    ov.innerHTML='<div class="ef-box"><div class="ef-bh"><b>📝 '+efEsc(V.f.title||'نموذج اختبار')+'</b><button class="ef-x" onclick="document.getElementById(\'ef-view\').classList.remove(\'open\')">×</button></div>'
+      +'<div class="ef-bf" style="border-top:none;border-bottom:1px solid var(--border,#dce8e0);">'
+      +'<span class="ef-chip'+(V.ans?' on':'')+'" onclick="window._efView.ans=true;window._efViewDraw()">✅ نموذج الإجابة</span>'
+      +'<span class="ef-chip'+(!V.ans?' on':'')+'" onclick="window._efView.ans=false;window._efViewDraw()">📄 ورقة الطالب</span>'
+      +'<button class="btn btn-gold btn-sm" style="margin-right:auto;" onclick="efPrint(window._efView.f,window._efView.ans,window._efView.brNames)">🖨️ طباعة</button></div>'
+      +'<div class="ef-bb">'+efSheetHtml(V.f, V.ans, V.brNames)+'</div></div>'; };
+  window._efViewDraw=draw; draw(); ov.classList.add('open');
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// 📝 (دفعة ٣٨) صفحة «نماذج الاختبارات» — المدير والمشرف (زي جوجل فورم)
+// exam_forms: النموذج مربوط بالدورة + الاختبار (التاريخ) + الشعب + المادة • «نشر» = يظهر للمعلمين
+// ══════════════════════════════════════════════════════════════
+let EF={ rows:[], all:[], br:[], filt:'all', edit:null };
+async function efBranches(){
+  if(EF.all.length) return EF.br;
+  const {data,error}=await db.from('branches').select('id,name,gender'); if(error) throw error;
+  let me={}; try{ me=JSON.parse(localStorage.getItem('currentUser')||'{}')||{}; }catch(e){}
+  const scope=String(me.admin_scope||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const ORD=['الأبطال','الرواد','الملكات','الأميرات'];
+  EF.all=(data||[]).slice().sort((a,b)=>ORD.indexOf(a.name)-ORD.indexOf(b.name));
+  EF.br=EF.all.filter(b=>(me.role==='admin'&&(!scope.length||scope.includes('all')))||scope.includes(String(b.id)));
+  return EF.br;
+}
+function efBrName(id){ const b=EF.all.find(x=>String(x.id)===String(id)); return b?b.name:''; }
+function efBrNames(ids){ return (ids||[]).map(efBrName).filter(Boolean); }
+function efTermOf(f){ return (typeof TERMS!=='undefined'?TERMS:[]).find(x=>x.id===f.term_id)||null; }
+function efExamsOf(t){ return ((((t&&t.settings)||{}).exams||{}).dated||[]).filter(e=>!e.of).slice().sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:0)); }
+function efExamLbl(e){ return (e.kind||'اختبار')+' — '+efDate(e.date)+' ('+(e.branches||[]).join('، ')+')'; }
+async function efLoad(){
+  efEnsureStyle();
+  const list=document.getElementById('ef-list'); if(!list) return;
+  const t=(typeof VIEW_TERM!=='undefined'&&VIEW_TERM)||(typeof CUR_TERM!=='undefined'?CUR_TERM:null);
+  const lb=document.getElementById('ef-term-lbl'); if(lb) lb.textContent=t?t.name:'';
+  list.innerHTML='<div class="empty" style="grid-column:1/-1;padding:30px;"><span class="empty-icon">⏳</span>جاري التحميل…</div>';
+  try{
+    await efBranches();
+    let q=db.from('exam_forms').select('*').order('exam_date',{ascending:true,nullsFirst:false}).order('updated_at',{ascending:false});
+    if(t) q=q.eq('term_id',t.id);
+    const {data,error}=await q; if(error) throw error;
+    EF.rows=data||[];
+  }catch(e){
+    list.innerHTML='<div class="empty" style="grid-column:1/-1;padding:30px;color:var(--red);"><span class="empty-icon">⚠️</span>النماذج ما اتحمّلتش — '+esc(e.message||e.code||'')
+      +'<br><button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="efLoad()">🔄 إعادة المحاولة</button></div>';
+    return;
+  }
+  efRenderList();
+}
+function efRenderList(){
+  const list=document.getElementById('ef-list'), fl=document.getElementById('ef-filters'); if(!list) return;
+  const t=(typeof VIEW_TERM!=='undefined'&&VIEW_TERM)||CUR_TERM;
+  const keys=[]; EF.rows.forEach(r=>{ const k=r.exam_date||'none'; if(!keys.includes(k)) keys.push(k); });
+  if(EF.filt!=='all'&&!keys.includes(EF.filt)) EF.filt='all';
+  const kindOf=k=>{ if(k==='none') return 'بدون اختبار محدد'; const r=EF.rows.find(x=>x.exam_date===k); return (r&&r.exam_kind?r.exam_kind+' • ':'')+efDate(k); };
+  if(fl) fl.innerHTML='<span class="ef-chip'+(EF.filt==='all'?' on':'')+'" onclick="EF.filt=\'all\';efRenderList()">الكل ('+efAr(EF.rows.length)+')</span>'
+    +keys.map(k=>'<span class="ef-chip'+(EF.filt===k?' on':'')+'" onclick="EF.filt=\''+esc(k)+'\';efRenderList()">'+esc(kindOf(k))+' ('+efAr(EF.rows.filter(r=>(r.exam_date||'none')===k).length)+')</span>').join('');
+  const rows=EF.rows.filter(r=>EF.filt==='all'||(r.exam_date||'none')===EF.filt);
+  if(!rows.length){ list.innerHTML='<div class="empty" style="grid-column:1/-1;padding:34px;"><span class="empty-icon">📝</span>مفيش نماذج'+(t?' في «'+esc(t.name)+'»':'')+' لسه — دوس «➕ نموذج جديد»</div>'; return; }
+  list.innerHTML=rows.map(r=>{
+    const pub=r.status==='published', n=(r.questions||[]).length, brs=efBrNames(r.branch_ids);
+    const upd=r.updated_at?new Date(r.updated_at):null;
+    return '<div class="ef-fc" style="border-top:4px solid '+(pub?'var(--jade)':'var(--gold)')+';">'
+      +'<div style="display:flex;align-items:flex-start;gap:8px;"><div class="ef-fc-t" style="flex:1;">'+esc(r.title)+'</div>'
+      +'<span class="badge '+(pub?'bg-green':'bg-gold')+'" style="white-space:nowrap;">'+(pub?'📢 منشور':'✏️ مسودة')+'</span></div>'
+      +'<div class="ef-fc-m">'+(r.exam_date?'📅 '+esc(r.exam_kind||'اختبار')+' • '+efDate(r.exam_date)+'<br>':'📅 بدون اختبار محدد<br>')
+      +'📚 '+esc(efSubjLbl(r.subject))+' • ❓ '+efAr(n)+' '+(n>2&&n<11?'أسئلة':'سؤال')+' • 🏅 '+efAr(+r.total||efTotal(r.questions||[]))+' درجة'+(r.duration_min?' • ⏱️ '+efAr(r.duration_min)+' د':'')
+      +'<br>🏫 '+esc(brs.join('، ')||'—')
+      +(r.updated_by_name?'<br><span style="color:var(--light);">آخر تعديل: '+esc(r.updated_by_name)+(upd?' • '+efAr(upd.getDate())+'/'+efAr(upd.getMonth()+1):'')+'</span>':'')+'</div>'
+      +'<div class="ef-fc-a">'
+      +'<button class="btn btn-primary btn-xs" onclick="efEdit(\''+r.id+'\')">✏️ تعديل</button>'
+      +'<button class="btn btn-outline btn-xs" onclick="efShow(\''+r.id+'\')">👁️ عرض وطباعة</button>'
+      +'<button class="btn btn-ghost btn-xs" onclick="efTogglePub(\''+r.id+'\')">'+(pub?'🙈 إخفاء':'📢 نشر')+'</button>'
+      +'<button class="btn btn-ghost btn-xs" onclick="efDup(\''+r.id+'\')">📄 نسخة</button>'
+      +'<button class="btn btn-danger btn-xs" onclick="efDel(\''+r.id+'\')">🗑️</button></div></div>';
+  }).join('');
+}
+function efShow(id){ const r=EF.rows.find(x=>x.id===id); if(r) efViewer(r, efBrNames(r.branch_ids)); }
+function efBlankQ(type){ type=type||'mcq'; return { type, text:'', options: type==='mcq'?['','','','']:[], answer: type==='mcq'?null:(type==='tf'?null:''), points: type==='essay'?5:(type==='short'?3:2) }; }
+async function efNew(){
+  try{ await efBranches(); }catch(e){ showToast('⚠️ الشعب ما اتحمّلتش — اعمل تحديث'); return; }
+  const t=(typeof VIEW_TERM!=='undefined'&&VIEW_TERM)||CUR_TERM;
+  if(!t){ showToast('⚠️ مفيش دورة محددة'); return; }
+  EF.edit={ id:null, term_id:t.id, exam_date:null, exam_kind:null, branch_ids:EF.br.map(b=>b.id), subject:'manhaj', title:'', notes:'', duration_min:null, questions:[efBlankQ('mcq')], status:'draft' };
+  efOpenEditor();
+}
+async function efEdit(id){
+  const r=EF.rows.find(x=>x.id===id); if(!r) return;
+  try{ await efBranches(); }catch(e){}
+  EF.edit=JSON.parse(JSON.stringify(r)); if(!Array.isArray(EF.edit.questions)) EF.edit.questions=[];
+  efOpenEditor();
+}
+function efDup(id){
+  const r=EF.rows.find(x=>x.id===id); if(!r) return;
+  EF.edit=JSON.parse(JSON.stringify(r)); EF.edit.id=null; EF.edit.status='draft'; EF.edit.title=(r.title||'')+' (نسخة)';
+  efOpenEditor();
+}
+function efOpenEditor(){
+  efEnsureStyle();
+  let ov=document.getElementById('ef-ed');
+  if(!ov){ ov=document.createElement('div'); ov.id='ef-ed'; ov.className='ef-ov'; document.body.appendChild(ov); }
+  efEdRender(); ov.classList.add('open');
+}
+function efEdClose(){ const ov=document.getElementById('ef-ed'); if(ov) ov.classList.remove('open'); }
+function efEdExam(){ const E=EF.edit, t=efTermOf(E); return efExamsOf(t).find(e=>e.date===E.exam_date)||null; }
+function efSubjMax(){ const ex=efEdExam(); if(!ex) return null; const c=(ex.cols||[]).find(x=>x[0]===EF.edit.subject); return c?(+c[2]||0):null; }
+function efEdRender(){
+  const E=EF.edit, t=efTermOf(E), exams=efExamsOf(t), ex=efEdExam(), ov=document.getElementById('ef-ed');
+  const subjOpts=(ex&&ex.cols&&ex.cols.length?ex.cols.map(c=>[c[0],c[1].replace(/^درجة\s*/,'')+' ('+efAr(c[2])+')']):Object.keys(EF_SUBJ).filter(k=>k!=='other').map(k=>[k,EF_SUBJ[k]])).concat([['other','أخرى']]);
+  if(!subjOpts.some(o=>o[0]===E.subject)) E.subject=subjOpts[0][0];
+  ov.innerHTML='<div class="ef-box">'
+    +'<div class="ef-bh"><b>'+(E.id?'✏️ تعديل نموذج الاختبار':'➕ نموذج اختبار جديد')+'</b><button class="ef-x" onclick="efEdClose()">×</button></div>'
+    +'<div class="ef-bb">'
+    +'<div class="ef-card" style="border-right-color:var(--gold);">'
+    +'<div style="margin-bottom:12px;"><label class="ef-lbl">عنوان النموذج *</label><input class="ef-in" style="font-size:1.05rem;font-weight:800;" value="'+esc(E.title||'')+'" placeholder="مثال: اختبار المنهج المصاحب — الشهر الثاني" oninput="EF.edit.title=this.value"></div>'
+    +'<div class="ef-grid">'
+    +'<div><label class="ef-lbl">الاختبار ('+esc(t?t.name:'')+')</label><select class="ef-in" onchange="efPickExam(this.value)"><option value="">— بدون اختبار محدد —</option>'
+      +exams.map(e=>'<option value="'+esc(e.date)+'"'+(e.date===E.exam_date?' selected':'')+'>'+esc(efExamLbl(e))+'</option>').join('')+'</select></div>'
+    +'<div><label class="ef-lbl">المادة</label><select class="ef-in" onchange="EF.edit.subject=this.value;efTotPaint()">'+subjOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]===E.subject?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></div>'
+    +'<div><label class="ef-lbl">الزمن (بالدقايق)</label><input class="ef-in" type="number" min="1" max="600" value="'+(E.duration_min||'')+'" placeholder="اختياري" oninput="EF.edit.duration_min=parseInt(this.value)||null"></div>'
+    +'</div>'
+    +'<div style="margin-top:12px;"><label class="ef-lbl">الشعب اللي هيظهر لمعلمينها</label><div style="display:flex;gap:6px;flex-wrap:wrap;">'
+      +EF.br.map(b=>'<span class="ef-chip'+((E.branch_ids||[]).map(String).includes(String(b.id))?' on':'')+'" onclick="efTogBr(\''+b.id+'\')">'+esc(b.name)+'</span>').join('')
+      +(EF.br.length?'':'<span style="font-size:.78rem;color:var(--red);">مفيش شعب في نطاقك</span>')+'</div></div>'
+    +'<div style="margin-top:12px;"><label class="ef-lbl">تعليمات للطالب (اختياري)</label><textarea class="ef-in" rows="2" placeholder="مثال: أجب عن جميع الأسئلة" oninput="EF.edit.notes=this.value">'+esc(E.notes||'')+'</textarea></div>'
+    +'</div>'
+    +'<div id="ef-qs"></div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 0 4px;">'
+      +EF_QTYPES.map(q=>'<button class="btn btn-outline btn-sm" onclick="efQAdd(\''+q[0]+'\')">➕ '+q[1]+'</button>').join('')+'</div>'
+    +'</div>'
+    +'<div class="ef-bf"><div id="ef-tot" style="font-size:.84rem;font-weight:800;color:var(--forest);"></div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-right:auto;">'
+    +'<button class="btn btn-outline btn-sm" onclick="efPreview()">👁️ معاينة</button>'
+    +(E.id&&E.status==='published'
+      ?'<button class="btn btn-ghost btn-sm" id="ef-sv-d" onclick="efSave(\'draft\')">🙈 حفظ كمسودة (يتخفى)</button><button class="btn btn-primary btn-sm" id="ef-sv-p" onclick="efSave(\'publish\')">💾 حفظ (منشور)</button>'
+      :'<button class="btn btn-ghost btn-sm" id="ef-sv-d" onclick="efSave(\'draft\')">💾 حفظ كمسودة</button><button class="btn btn-primary btn-sm" id="ef-sv-p" onclick="efSave(\'publish\')">📢 حفظ ونشر للمعلمين</button>')
+    +'</div></div></div>';
+  efQsRender(); efTotPaint();
+}
+function efPickExam(date){
+  const E=EF.edit, t=efTermOf(E), ex=efExamsOf(t).find(e=>e.date===date)||null;
+  E.exam_date=ex?ex.date:null; E.exam_kind=ex?(ex.kind||null):null;
+  if(ex){
+    const ids=EF.br.filter(b=>(ex.branches||[]).includes(b.name)).map(b=>b.id);
+    if(ids.length) E.branch_ids=ids;
+    if(!(ex.cols||[]).some(c=>c[0]===E.subject)){ const c=(ex.cols||[]).find(c=>!['quran','hifz'].includes(c[0]))||(ex.cols||[])[0]; if(c) E.subject=c[0]; }
+  }
+  efEdRender();
+}
+function efTogBr(id){
+  const E=EF.edit, a=(E.branch_ids||[]).map(String), k=String(id);
+  E.branch_ids=a.includes(k)?a.filter(x=>x!==k):a.concat([k]);
+  efEdRender();
+}
+function efQsRender(){
+  const box=document.getElementById('ef-qs'); if(!box) return;
+  const Q=EF.edit.questions;
+  if(!Q.length){ box.innerHTML='<div class="empty" style="padding:20px;"><span class="empty-icon">❓</span>ضيف أول سؤال من الأزرار تحت</div>'; return; }
+  box.innerHTML=Q.map((q,i)=>{
+    const typeSel='<select class="ef-in" style="width:auto;padding:6px 9px;" onchange="efQType('+i+',this.value)">'+EF_QTYPES.map(t=>'<option value="'+t[0]+'"'+(t[0]===q.type?' selected':'')+'>'+t[1]+'</option>').join('')+'</select>';
+    let body='';
+    if(q.type==='mcq'){
+      body='<div style="font-size:.72rem;color:var(--mid);margin:6px 0;">الاختيارات — علّم على الإجابة الصح ⦿</div>'
+        +(q.options||[]).map((o,j)=>'<div class="ef-opt-row"><input type="radio" name="efa-'+i+'"'+(q.answer!==null&&q.answer!==''&&+q.answer===j?' checked':'')+' onchange="efQ('+i+',\'answer\','+j+')" title="الإجابة الصح">'
+          +'<span style="font-weight:800;color:var(--jade);min-width:18px;">'+(EF_LETTERS[j]||efAr(j+1))+'</span>'
+          +'<input class="ef-in" value="'+esc(o||'')+'" placeholder="الاختيار '+efAr(j+1)+'" oninput="efOpt('+i+','+j+',this.value)">'
+          +((q.options||[]).length>2?'<button class="btn btn-ghost btn-xs" onclick="efOptDel('+i+','+j+')" title="شيل">×</button>':'')+'</div>').join('')
+        +((q.options||[]).length<8?'<button class="btn btn-ghost btn-xs" onclick="efOptAdd('+i+')">➕ اختيار</button>':'');
+    }else if(q.type==='tf'){
+      const a=q.answer===true, b=q.answer===false;
+      body='<div style="display:flex;gap:16px;margin-top:8px;font-size:.86rem;font-weight:700;">'
+        +'<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="radio" name="efa-'+i+'"'+(a?' checked':'')+' onchange="efQ('+i+',\'answer\',true)" style="width:18px;height:18px;accent-color:var(--jade);"> ✔ صح</label>'
+        +'<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="radio" name="efa-'+i+'"'+(b?' checked':'')+' onchange="efQ('+i+',\'answer\',false)" style="width:18px;height:18px;accent-color:var(--jade);"> ✖ خطأ</label>'
+        +'<span style="font-size:.72rem;color:var(--mid);font-weight:600;align-self:center;">← الإجابة الصح</span></div>';
+    }else{
+      body='<div style="margin-top:8px;"><label class="ef-lbl" style="font-weight:700;">نموذج الإجابة</label><textarea class="ef-in" rows="'+(q.type==='essay'?3:2)+'" placeholder="الإجابة النموذجية للمعلم" oninput="efQ('+i+',\'answer\',this.value)">'+esc(q.answer||'')+'</textarea></div>';
+    }
+    return '<div class="ef-card">'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
+      +'<span style="min-width:28px;height:28px;border-radius:50%;background:var(--forest);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.82rem;">'+efAr(i+1)+'</span>'
+      +typeSel
+      +'<span style="display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;color:var(--gold);">الدرجة <input class="ef-in" type="number" min="0.5" step="0.5" max="1000" value="'+(q.points||'')+'" style="width:72px;padding:6px 8px;text-align:center;" oninput="efQ('+i+',\'points\',parseFloat(this.value)||0)"></span>'
+      +'<span style="margin-right:auto;display:flex;gap:4px;">'
+      +(i>0?'<button class="btn btn-ghost btn-xs" onclick="efQMove('+i+',-1)" title="لفوق">⬆️</button>':'')
+      +(i<Q.length-1?'<button class="btn btn-ghost btn-xs" onclick="efQMove('+i+',1)" title="لتحت">⬇️</button>':'')
+      +'<button class="btn btn-ghost btn-xs" onclick="efQDup('+i+')" title="نسخة">📄</button>'
+      +'<button class="btn btn-danger btn-xs" onclick="efQDel('+i+')" title="حذف">🗑️</button></span></div>'
+      +'<textarea class="ef-in" rows="2" style="font-weight:700;" placeholder="اكتب السؤال…" oninput="efQ('+i+',\'text\',this.value)">'+esc(q.text||'')+'</textarea>'
+      +body+'</div>';
+  }).join('');
+}
+function efQ(i,k,v){ const q=EF.edit.questions[i]; if(!q) return; q[k]=v; if(k==='points') efTotPaint(); }
+function efOpt(i,j,v){ const q=EF.edit.questions[i]; if(q&&q.options) q.options[j]=v; }
+function efOptAdd(i){ const q=EF.edit.questions[i]; if(!q) return; q.options=(q.options||[]).concat(['']); efQsRender(); }
+function efOptDel(i,j){ const q=EF.edit.questions[i]; if(!q) return; q.options.splice(j,1); if(q.answer!=null&&q.answer!==''){ if(+q.answer===j) q.answer=null; else if(+q.answer>j) q.answer=+q.answer-1; } efQsRender(); }
+function efQType(i,t){ const q=EF.edit.questions[i]; if(!q) return; const n=efBlankQ(t); n.text=q.text; n.points=q.points||n.points; if(t==='mcq'&&q.options&&q.options.length) n.options=q.options; EF.edit.questions[i]=n; efQsRender(); efTotPaint(); }
+function efQAdd(t){ EF.edit.questions.push(efBlankQ(t)); efQsRender(); efTotPaint(); setTimeout(()=>{ const b=document.querySelector('#ef-ed .ef-bb'); if(b) b.scrollTop=b.scrollHeight; },30); }
+function efQDup(i){ const q=EF.edit.questions[i]; if(!q) return; EF.edit.questions.splice(i+1,0,JSON.parse(JSON.stringify(q))); efQsRender(); efTotPaint(); }
+function efQDel(i){ if(!confirm('حذف السؤال '+efAr(i+1)+'؟')) return; EF.edit.questions.splice(i,1); efQsRender(); efTotPaint(); }
+function efQMove(i,d){ const Q=EF.edit.questions, j=i+d; if(j<0||j>=Q.length) return; const x=Q[i]; Q[i]=Q[j]; Q[j]=x; efQsRender(); }
+function efTotPaint(){
+  const el=document.getElementById('ef-tot'); if(!el) return;
+  const tot=efTotal(EF.edit.questions), mx=efSubjMax(), n=EF.edit.questions.length;
+  el.innerHTML='❓ '+efAr(n)+' '+(n>2&&n<11?'أسئلة':'سؤال')+' • 🏅 المجموع: <span style="color:var(--gold);">'+efAr(Math.round(tot*100)/100)+'</span>'
+    +(mx!=null?(' / درجة المادة في الاختبار: '+efAr(mx)+' '+(Math.abs(tot-mx)<0.001?'<span style="color:var(--jade);">✅</span>':'<span style="color:var(--red);">⚠️ مش متساويين</span>')):'');
+}
+function efClean(){
+  const E=EF.edit;
+  const qs=E.questions.map(q=>{
+    const o={ type:q.type, text:String(q.text||'').trim(), points:Math.max(0,Math.min(1000,+q.points||0)) };
+    if(q.type==='mcq'){ o.options=(q.options||[]).map(x=>String(x||'').trim()); o.answer=(q.answer===null||q.answer===''||q.answer===undefined)?null:+q.answer; }
+    else if(q.type==='tf') o.answer=(q.answer===true||q.answer===false)?q.answer:null;
+    else o.answer=String(q.answer||'').trim();
+    return o; });
+  return { term_id:E.term_id, exam_date:E.exam_date||null, exam_kind:E.exam_kind||null, branch_ids:(E.branch_ids||[]).map(String),
+    subject:E.subject||'other', title:String(E.title||'').trim(), notes:String(E.notes||'').trim()||null,
+    duration_min:E.duration_min?Math.max(1,Math.min(600,+E.duration_min)):null, questions:qs };
+}
+function efValidate(row){
+  if(row.title.length<2) return 'اكتب عنوان النموذج';
+  if(!row.branch_ids.length) return 'اختار شعبة واحدة على الأقل';
+  if(!row.questions.length) return 'ضيف سؤال واحد على الأقل';
+  for(let i=0;i<row.questions.length;i++){
+    const q=row.questions[i], n='السؤال '+efAr(i+1)+': ';
+    if(!q.text) return n+'اكتب نص السؤال';
+    if(!(q.points>0)) return n+'حط درجة السؤال';
+    if(q.type==='mcq'){
+      const filled=q.options.filter(Boolean).length;
+      if(filled<2) return n+'محتاج اختيارين على الأقل';
+      if(q.options.some(x=>!x)) return n+'فيه اختيار فاضي — اكتبه أو امسحه';
+      if(q.answer===null||!q.options[q.answer]) return n+'علّم على الإجابة الصح';
+    }
+    if(q.type==='tf'&&q.answer===null) return n+'اختار صح ولا خطأ';
+  }
+  return null;
+}
+let _efSaving=false;
+async function efSave(mode){
+  if(_efSaving) return;
+  const publish=mode==='publish';
+  const E=EF.edit, row=efClean(); const err=efValidate(row);
+  if(err){ showToast('⚠️ '+err); return; }
+  const mx=efSubjMax(), tot=efTotal(row.questions);
+  if(publish&&mx!=null&&Math.abs(tot-mx)>0.001&&!confirm('مجموع درجات الأسئلة ('+efAr(tot)+') مختلف عن درجة المادة في الاختبار ('+efAr(mx)+').\nتنشر برضه؟')) return;
+  row.status=publish?'published':'draft';
+  _efSaving=true; ['ef-sv-d','ef-sv-p'].forEach(id=>{ const b=document.getElementById(id); if(b) b.disabled=true; });
+  try{
+    let res;
+    if(E.id) res=await db.from('exam_forms').update(row).eq('id',E.id).select('*');
+    else res=await db.from('exam_forms').insert(row).select('*');
+    if(res.error) throw res.error; if(!res.data||!res.data.length) throw new Error('مرفوض من الصلاحيات — الشعب لازم تكون في نطاقك');
+    efEdClose(); showToast(publish?'📢 اتحفظ النموذج — ظاهر للمعلمين':'💾 اتحفظ النموذج كمسودة (مش ظاهر للمعلمين)'); efLoad();
+  }catch(e){ showToast('❌ ما اتحفظش — '+(e.message||e.code||'')); }
+  finally{ _efSaving=false; ['ef-sv-d','ef-sv-p'].forEach(id=>{ const b=document.getElementById(id); if(b) b.disabled=false; }); }
+}
+function efPreview(){ const row=efClean(); row.exam_kind=EF.edit.exam_kind; efViewer(row, efBrNames(row.branch_ids)); }
+async function efTogglePub(id){
+  const r=EF.rows.find(x=>x.id===id); if(!r) return;
+  const to=r.status==='published'?'draft':'published';
+  if(to==='published'){ const err=efValidate(Object.assign({},r,{questions:(r.questions||[]).map(q=>Object.assign({},q,{text:String(q.text||'').trim(),points:+q.points||0,options:(q.options||[]).map(x=>String(x||'').trim())}))})); if(err){ showToast('⚠️ '+err+' — افتح «تعديل»'); return; } }
+  try{ const {data,error}=await db.from('exam_forms').update({status:to}).eq('id',id).select('id'); if(error) throw error; if(!data||!data.length) throw new Error('مرفوض من الصلاحيات');
+    showToast(to==='published'?'📢 اتنشر للمعلمين':'🙈 اتخفى عن المعلمين'); efLoad(); }
+  catch(e){ showToast('❌ '+(e.message||e.code||'')); }
+}
+async function efDel(id){
+  const r=EF.rows.find(x=>x.id===id); if(!r) return;
+  if(!confirm('حذف النموذج «'+r.title+'» نهائياً؟')) return;
+  try{ const {data,error}=await db.from('exam_forms').delete().eq('id',id).select('id'); if(error) throw error; if(!data||!data.length) throw new Error('مرفوض من الصلاحيات');
+    showToast('🗑️ اتمسح النموذج'); efLoad(); }
+  catch(e){ showToast('❌ ما اتمسحش — '+(e.message||e.code||'')); }
+}
+
 function nav(el, pageId, fromPopstate){
   if(pageId === 'circles'){ pageId = 'dashboard'; el = document.querySelector(".sb-item[onclick*=\"'dashboard'\"]"); }   // «الحلقات» اتشالت
   // أقسام إدارة المشرفين/المديرين/الموظفين/أولياء الأمور من لوحة المدير بس (الصفحات اتشالت من هنا — دفعة ٣٣)
@@ -7385,6 +7772,7 @@ function nav(el, pageId, fromPopstate){
   if (pageId === 'training') loadTraining();
   if (pageId === 'weekly') renderWeekly();
   if (pageId === 'walerts') renderWAlerts();
+  if (pageId === 'exams') efLoad();   // (دفعة ٣٨) نماذج الاختبارات
   if (pageId === 'students') loadBranchCounts();
   if (BRANCH_BY_PAGE[pageId]) renderBranchGrid(BRANCH_BY_PAGE[pageId]);
   if (pageId === 'teachers') { closeTeacherBranch(); renderTeacherBranchCards(); }
@@ -9638,7 +10026,8 @@ async function stPtSave(){
   const reason=document.getElementById('stpt-r').value.trim();
   if(!n||n<1||n>10000){ showToast('⚠️ عدد النقاط من ١ لـ ١٠٠٠٠'); return; }   // (دفعة ١٩) الحد ١٠٠٠٠
   if(reason.length<2){ showToast('⚠️ اكتب السبب'); return; }
-  if(STPT.sign<0 && STPT.bal!=null && n>STPT.bal){ showToast('⚠️ رصيد الطالب '+stPtAr(STPT.bal)+' نقطة بس'); return; }
+  // (دفعة ٣٨) الخصم متاح حتى لو الرصيد مش مكفّي — الرصيد بيبقى بالسالب ويتعوّض لما الطالب ياخد نقاط
+  if(STPT.sign<0 && STPT.bal!=null && n>STPT.bal && !confirm('رصيد الطالب '+stPtAr(STPT.bal)+' نقطة — بعد الخصم هيبقى '+stPtAr(STPT.bal-n)+' (بالسالب) ويتعوّض لما ياخد نقاط.\nتكمّل؟')) return;
   const btn=document.getElementById('stpt-ok'), lbl=btn.textContent; btn.disabled=true; btn.textContent='⏳ جارٍ الحفظ…';
   try{
     const {data,error}=await db.rpc('student_points_adjust',{p_student:STPT.id, p_points:STPT.sign*n, p_reason:reason});
@@ -12295,7 +12684,7 @@ async function rptRunTeacher(){
   const id2name = {}; circles.forEach(c=>c.students.forEach(s=>id2name[s.id]=s.name));
   const scopeBranch = t.circle_id ? (circles[0]?circles[0].branch_name:t.branch_name) : t.branch_name;
 
-  let mem=[], att=[], sess=[];
+  let mem=[], att=[], sess=[], preps=[], prepsFail=false;
   try{
     let mq = db.from('memorization').select('student_id,date,type,grade').eq('recorded_by',t.id).gte('date',rg.from).lte('date',rg.to).order('date').order('student_id').order('type');
     if(t.circle_id) mq = studentIds.length ? mq.in('student_id',studentIds) : mq.eq('student_id','__none__');
@@ -12308,6 +12697,12 @@ async function rptRunTeacher(){
     const sv = await selectAll(db.from('supervisory_sessions').select('*').eq('teacher_name',t.name).gte('session_date',rg.from).lte('session_date',rg.to).order('session_date',{ascending:false}));
     sess = sv.data||[];
     if(t.circle_id) sess = sess.filter(s=>rptBranchMatch(s.branch, scopeBranch));
+    // (دفعة ٣٨) تحضير الدروس في الفترة
+    try{
+      const lp = await selectAll(db.from('lesson_preps').select('id,date,status,subject,circle_id').eq('teacher_id',t.id).gte('date',rg.from).lte('date',rg.to).order('date').order('id'));
+      if(lp.error) throw lp.error;
+      preps = (lp.data||[]).filter(p=>!t.circle_id || !p.circle_id || String(p.circle_id)===String(t.circle_id));
+    }catch(e2){ prepsFail=true; loadWarn(e2); }
   }catch(e){ out.innerHTML='<div class="empty" style="padding:30px;"><span class="empty-icon">⚠️</span>تعذّر تحميل البيانات</div>'; return; }
 
   // فهرسة باليوم (مع تفاصيل بالأسماء للـ popups)
@@ -12405,7 +12800,45 @@ async function rptRunTeacher(){
       <thead><tr><th>التاريخ</th><th>اليوم</th><th>تسميعات</th><th>جديد (التقديرات)</th><th>مراجعة (التقديرات)</th><th>الحضور المسجّل</th></tr></thead>
       <tbody>${trs}</tbody></table></div></div>`;
   }
-  out.innerHTML = head + stats + sessHtml + circleTable + daily;
+  out.innerHTML = head + stats + rptPrepCard(t, circles, scopeBranch, rg, preps, prepsFail) + sessHtml + circleTable + daily;
+}
+// (دفعة ٣٨) التحضير المعتمد من إجمالي الدروس — الدروس = أيام الحلقات في الفترة لحد النهارده (من غير أيام الاختبارات والأيام الملغاة)
+function rptLessonDays(branch, circles, from, to){
+  const out=[], today=localISO(), d=new Date(from+'T00:00:00'), end=new Date((to<today?to:today)+'T00:00:00');
+  while(d<=end){
+    const iso=localISO(d), tm=termOf(iso);
+    if(tm && termDaysAt(iso, branch).indexOf(d.getDay())>-1){
+      const st=tm.settings||{}, ov=Array.isArray(st.overrides)?st.overrides:[];
+      const isExam=((st.exams||{}).dated||[]).some(e=>e.date===iso && (!Array.isArray(e.branches)||e.branches.includes(branch)));
+      const allCancel=circles.length>0 && circles.every(c=>ov.some(o=>o.circle_id===String(c.id) && o.date===iso && o.cancel));
+      if(!isExam && !allCancel) out.push(iso);
+    }
+    d.setDate(d.getDate()+1);
+  }
+  return out;
+}
+function rptPrepCard(t, circles, branch, rg, preps, fail){
+  const head='<div class="card" style="margin-bottom:16px;"><div class="card-head"><div class="card-title">📝 تحضير الدروس</div>';
+  if(fail) return head+'</div><div class="empty" style="padding:20px;color:var(--red);"><span class="empty-icon">⚠️</span>تحضيرات المعلم ما اتحمّلتش</div></div>';
+  const days=rptLessonDays(branch||t.branch_name, circles, rg.from, rg.to);
+  const apprDates=[...new Set(preps.filter(p=>p.status==='approved').map(p=>p.date))].sort();
+  const appr=apprDates.length, total=days.length, pctV=total?Math.min(100,Math.round(appr/total*100)):null;
+  const cnt=k=>preps.filter(p=>p.status===k).length;
+  const missing=days.filter(d=>!apprDates.includes(d));
+  const col=pctV==null?'var(--light)':(pctV>=90?'var(--jade)':(pctV>=60?'var(--gold)':'var(--red)'));
+  return head+'<span class="badge '+(pctV==null?'bg-gray':(pctV>=90?'bg-green':(pctV>=60?'bg-gold':'bg-red')))+'">'+(pctV==null?'—':rptAr(pctV)+'٪')+'</span></div>'
+    +'<div class="card-body">'
+    +'<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;"><div style="font-size:1.9rem;font-weight:900;color:'+col+';">'+rptAr(appr)+' <span style="font-size:1rem;color:var(--light);">/ '+rptAr(total)+'</span></div>'
+    +'<div style="font-size:.82rem;color:var(--mid);font-weight:700;">تحضير معتمد من إجمالي الدروس في الفترة'+(rg.to>localISO()?' (لحد النهارده)':'')+'</div></div>'
+    +'<div style="height:8px;background:var(--border);border-radius:5px;margin:10px 0;"><div style="height:8px;border-radius:5px;width:'+(pctV||0)+'%;background:'+col+';"></div></div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:.74rem;">'
+    +'<span class="badge bg-green">✅ نماذج معتمدة: '+rptAr(cnt('approved'))+'</span>'
+    +'<span class="badge bg-blue">📤 مستنية المراجعة: '+rptAr(cnt('submitted'))+'</span>'
+    +'<span class="badge bg-red">↩️ مرتجعة: '+rptAr(cnt('returned'))+'</span>'
+    +'<span class="badge bg-gray">✏️ مسودات: '+rptAr(cnt('draft'))+'</span></div>'
+    +(missing.length&&total?'<div style="font-size:.74rem;color:var(--mid);margin-top:10px;line-height:1.9;"><b>دروس من غير تحضير معتمد ('+rptAr(missing.length)+'):</b> '+missing.map(d=>rptFmtDate(d)).join(' • ')+'</div>':'')
+    +'<div style="font-size:.68rem;color:var(--light);margin-top:8px;">الدروس = أيام حلقات '+esc(branch||t.branch_name||'')+' في الفترة لحد النهارده — من غير أيام الاختبارات والأيام الملغاة.</div>'
+    +'</div></div>';
 }
 
 // شارات أعداد التقديرات داخل خلية

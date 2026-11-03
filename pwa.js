@@ -1,12 +1,15 @@
 /* ═══════════════════════════════════════════════════════════════════════
    pwa.js — تطبيق الموبايل (PWA) + الإشعارات (Push) | مدرسة التوحيد القرآنية
-   دفعة ٣٥ (المدير) • دفعة ٣٦ (كل اللوحات)
+   دفعة ٣٥ (المدير) • دفعة ٣٦ (كل اللوحات) • دفعة ٣٧ (الأندرويد القديم)
    • <script src="pwa.js" data-page="login"> في صفحة الدخول: التثبيت بس
    • <script src="pwa.js"> آخر أي لوحة: التثبيت + الإشعارات + كارت الإعدادات
    • بيسجّل sw.js • شريط على الموبايل («ثبّت التطبيق» ← «فعّل الإشعارات»)
      — تحت، ولو اللوحة فيها شريط سفلي (.bnav) بيبقى فوق تحت الشريط العلوي
    • شرح التثبيت للآيفون (Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية) وللأندرويد
    • الجهاز بيتسجّل في القاعدة (push_subscribe) — والإرسال من السيرفر (Edge Function send-push)
+   • الأندرويد ٩ أو أقدم (Chrome وقف تحديثه عند ١٣٨): التطبيق المتثبّت هناك بيقفل لوحده
+     («… keeps stopping») ← بنشيل الـ manifest على الأجهزة دي فـ Chrome مايعرضش «تثبيت التطبيق»
+     ويعمل «اختصار» عادي بيفتح في Chrome — والإشعارات شغالة من Chrome عادي (LEGACY)
    • الأدوار اللي ليها إشعارات = PUSH_ROLES (لازم تطابق _push_role_ok في القاعدة)
      المدير المالي ومنصة النقاط: التثبيت بس (مالهمش إشعارات)
    • عناصر اختيارية في اللوحة:
@@ -28,6 +31,16 @@ var APP_NAME = 'التوحيد';            // الاسم تحت الأيقون�
 var LS_HIDE = 'pwa_bar_hide_v1';
 var S = { reg: null, sub: null, key: null, deferred: null, busy: false, role: '', uid: '', err: '', ready: false, unread: null };
 var UA = navigator.userAgent || '';
+
+/* ══════════ (دفعة ٣٧) الأندرويد القديم ══════════ */
+// Chrome بيخبّي نسخة الأندرويد (دايماً «Android 10; K») — بس آخر Chrome على أندرويد ٨ و٩ = ١٣٨
+function androidUA() { var m = UA.match(/Android (\d+)/); return m ? +m[1] : 0; }
+function chromeMajor() { var m = UA.match(/Chrome\/(\d+)/); return m ? +m[1] : 0; }
+function realChrome() { return /Chrome\/\d+/.test(UA) && !/SamsungBrowser|EdgA|OPR|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|Firefox|; wv\)/.test(UA); }
+var LEGACY = /android/i.test(UA) && ((androidUA() > 0 && androidUA() < 10) || (realChrome() && chromeMajor() > 0 && chromeMajor() <= 138));
+if (LEGACY) {
+  try { var _ml = document.querySelectorAll('link[rel="manifest"]'); for (var _i = 0; _i < _ml.length; _i++) _ml[_i].parentNode.removeChild(_ml[_i]); } catch (e) { /* مش مهم */ }
+}
 
 /* ══════════ الجهاز ══════════ */
 function isIOS() { return /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -89,7 +102,7 @@ function head() {
     for (var k in attrs) el.setAttribute(k, attrs[k]);
     document.head.appendChild(el);
   }
-  add('link', { rel: 'manifest', href: 'manifest.webmanifest' }, 'link[rel="manifest"]');
+  if (!LEGACY) add('link', { rel: 'manifest', href: 'manifest.webmanifest' }, 'link[rel="manifest"]');
   add('meta', { name: 'theme-color', content: '#0f2318' }, 'meta[name="theme-color"]');
   add('link', { rel: 'apple-touch-icon', href: 'pwa-apple.png' }, 'link[rel="apple-touch-icon"]');
   add('meta', { name: 'mobile-web-app-capable', content: 'yes' }, 'meta[name="mobile-web-app-capable"]');
@@ -164,6 +177,17 @@ function guideHTML() {
       + st(3, 'اضغط «إضافة» فوق', 'لو ظهر اختيار «فتح كتطبيق ويب» خلّيه شغّال • هتلاقي أيقونة «' + APP_NAME + '» على الشاشة الرئيسية')
       + st(4, 'افتح التطبيق من الأيقونة وسجّل دخول', 'أول مرة بس — التطبيق ليه دخول لوحده غير Safari')
       + (last ? st(5, 'اضغط «🔔 فعّل الإشعارات» ← «سماح»', 'الإشعارات على الآيفون بتشتغل من جوه التطبيق بس') : '');
+  } else if (LEGACY) {
+    h = '<h3><img src="pwa-192.png" alt="">اختصار مدرسة التوحيد على الشاشة</h3>'
+      + '<p class="sub">الجهاز ده أندرويد قديم (٩ أو أقل) — التطبيق مايتثبّتش عليه، بس الاختصار بيفتح الموقع على طول</p>'
+      + '<div class="pwa-warn">⚠️ لو كنت ثبّت التطبيق قبل كده وبيقفل لوحده («keeps stopping»): اضغط ضغطة طويلة على أيقونته ← «إلغاء التثبيت» الأول.</div>'
+      + st(1, 'اضغط ' + IC_DOTS + ' اللي فوق في Chrome', 'قايمة المتصفح')
+      + st(2, 'اختار «إضافة إلى الشاشة الرئيسية»')
+      + st(3, 'اضغط «إضافة»', 'هتلاقي أيقونة على الشاشة الرئيسية بتفتح الموقع في Chrome')
+      + (last ? st(4, 'سجّل دخول واضغط «🔔 فعّل الإشعارات» ← «سماح»', 'الإشعارات بتوصل من Chrome حتى لو مقفول') : '')
+      + '<div class="pwa-note">💡 لو موبايلك أندرويد ١٠ أو أحدث: حدّث Chrome من Play Store وارجع افتح الموقع — هيظهرلك «تثبيت التطبيق».</div>'
+      + '<button class="pwa-cl" type="button" data-pwa-close="1">تمام</button>';
+    return h;
   } else {
     h += '<p class="sub">على الأندرويد — من Chrome</p>'
       + st(1, 'اضغط ' + IC_DOTS + ' اللي فوق في Chrome', 'قايمة المتصفح')
@@ -252,7 +276,7 @@ async function test() {
 
 async function install() {
   if (standalone()) return;
-  if (!S.deferred) { openGuide(); return; }
+  if (LEGACY || !S.deferred) { openGuide(); return; }
   try {
     S.deferred.prompt();
     var c = await S.deferred.userChoice;
@@ -286,6 +310,7 @@ function hookLogout() {
 function pushNeeded() { return S.ready && pushRole() && supported() && !S.sub && perm() !== 'denied' && !(isIOS() && !standalone()); }
 function need() {
   if (!isMobile()) return '';
+  if (LEGACY && !standalone()) return pushNeeded() ? 'push' : '';
   if (!standalone()) return 'install';
   return pushNeeded() ? 'push' : '';
 }
@@ -364,7 +389,7 @@ function render() {
   if (t) {
     var n = need();
     t.style.display = n ? '' : 'none';
-    t.title = n === 'install' ? 'ثبّت التطبيق على الموبايل' : 'فعّل الإشعارات';
+    t.title = n === 'install' ? 'ثبّت التطبيق على الموبايل' : 'فعّل الإشعارات';   // (على الأندرويد القديم: «فعّل» بس)
   }
   if (document.body) renderBar();
   var box = document.getElementById('pwa-card-body');
@@ -373,6 +398,7 @@ function render() {
   // ١) التطبيق
   if (sa) h += row('📲', 'التطبيق', '✅ إنت فاتح من التطبيق');
   else if (S.deferred) h += row('📲', 'التطبيق', 'مش متثبّت على الجهاز ده', btn('p', 'install', '📥 ثبّت التطبيق'));
+  else if (LEGACY) h += row('📲', 'التطبيق', 'الجهاز ده أندرويد قديم (٩ أو أقل) — التطبيق مايتثبّتش عليه، اعمل اختصار على الشاشة بدله (الإشعارات شغالة عادي)', btn('o', 'guide', '📖 إزاي أعمل اختصار؟'));
   else if (mob) h += row('📲', 'التطبيق', 'مش متثبّت على الموبايل ده', btn('p', 'guide', isIOS() ? '📖 طريقة التثبيت على الآيفون' : '📖 طريقة التثبيت'));
   else h += row('📲', 'التطبيق', 'افتح الموقع من موبايلك وثبّته من هناك — هيظهر شريط فيه «ثبّت»');
   // ٢) الإشعارات (الأدوار اللي ليها إشعارات بس)
@@ -524,5 +550,5 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else boot();
 
 window.PWA = { enable: enable, disable: disable, test: test, install: install, guide: openGuide, tb: tb,
-  goSettings: goSettings, beforeLogout: beforeLogout, render: render, badge: badgeTick };
+  goSettings: goSettings, beforeLogout: beforeLogout, render: render, badge: badgeTick, legacy: LEGACY };
 })();
