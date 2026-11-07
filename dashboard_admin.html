@@ -1559,6 +1559,18 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
   .term-sel{max-width:96px!important;}
 }
 </style>
+<style id="mob-css-x">
+/* 📱 إضافات الموبايل (دفعة ٤٠ — نفس إضافات المشرف في دفعة ٣٩) — فوق mob-css */
+@media (max-width:900px){
+  /* شريط اختيار الأسبوع (التنبيهات الأسبوعية + تقرير المتابعة الأسبوعية) يلف بدل ما «أسبوع ٥ / ١٣» يتقص */
+  #page-walerts .card > div > div:first-child,#page-rep-weekly .card > div > div:first-child{flex-wrap:wrap;justify-content:center;row-gap:6px;}
+  #page-walerts [style*="min-width:210px"],#page-rep-weekly [style*="min-width:210px"]{min-width:0!important;flex:1 1 150px;}
+  /* خانات النوافذ بعرض الخانة (من غير ما تزق النافذة) */
+  .modal .fg input,.modal .fg select,.modal .fg textarea{width:100%;min-width:0;}
+  .modal [style*="grid-template-columns:repeat(3"],.modal [style*="grid-template-columns:repeat(4"],.modal [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .modal [style*="grid-template-columns:1fr 1fr;"],.modal [style*="grid-template-columns:1fr 1fr\""],.modal [style*="grid-template-columns:repeat(2,1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+</style>
 </head>
 <body>
 

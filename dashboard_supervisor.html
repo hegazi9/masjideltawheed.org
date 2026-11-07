@@ -1301,14 +1301,9 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
 /* ── Small Tablet (600–768px) ── */
 @media(max-width:768px){
   :root{ --sidebar-w:0px; }
-  .sidebar{transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:300;width:260px!important;}
-  .sidebar.open{transform:translateX(0);}
-  .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:299;backdrop-filter:blur(2px);}
-  .sb-overlay.show{display:block;}
   .main{margin-right:0;}
   .topbar{padding:0 14px;height:54px;}
   .tb-title{font-size:.95rem;}
-  .tb-menu-btn{display:flex!important;}
   .tb-search{display:none;}
   .tb-date{display:none;}
   .page{padding:14px 14px;}
@@ -1350,9 +1345,6 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
   .welcome-banner{padding:14px 14px;}
   .wb-title{font-size:1.1rem;}
 }
-/* ── Hamburger button ── */
-.tb-menu-btn{display:none;width:38px;height:38px;border-radius:var(--r-sm);background:var(--bg);border:1.5px solid var(--border);align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all .2s;flex-shrink:0;}
-.tb-menu-btn:hover{border-color:var(--jade);}
 /* ── Scrollable weekly grid on small screens ── */
 .wf-grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;}
 .wf-grid-scroll::-webkit-scrollbar{height:4px;}
@@ -1539,6 +1531,93 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
 .rpt-inp:focus{border-color:var(--jade);}
 @media print{ .sidebar,.topbar,.rpt-noprint{display:none!important;} .main{margin:0!important;} .page{padding:0!important;} }
 </style>
+<style id="mob-css">
+/* ══════════════════════════════════════════════════════════════
+   📱 الموبايل والتابلت (دفعة ٢٦ — نفس باتش المدير، دفعة ٣٩ للمشرف) — القايمة الجانبية بتستخبى وبتتفتح بزرار ☰
+   ══════════════════════════════════════════════════════════════ */
+.mob-menu,.mob-scrim{display:none;}
+@media (max-width:900px){
+  html{overflow-x:hidden;}
+  body{max-width:100%;overflow-x:clip;}
+  body.mob-lock{overflow:hidden;}
+  /* القايمة الجانبية = درج من اليمين */
+  .sidebar{width:min(290px,86vw)!important;transform:translateX(105%);transition:transform .28s cubic-bezier(.22,1,.36,1);z-index:1200!important;}
+  .sidebar.mob-open{transform:none;box-shadow:-12px 0 40px rgba(0,0,0,.35)!important;}
+  .mob-scrim{display:block;position:fixed;inset:0;background:rgba(10,20,14,.45);backdrop-filter:blur(2px);z-index:1150;opacity:0;pointer-events:none;transition:opacity .25s;}
+  .mob-scrim.show{opacity:1;pointer-events:auto;}
+  .sb-item{padding:12px 12px;font-size:.92rem;}
+  /* المحتوى بعرض الشاشة كله */
+  .main{margin-right:0!important;width:100%;min-width:0;}
+  .topbar{padding:8px 10px!important;height:auto!important;min-height:58px;gap:8px;}
+  .tb-left{gap:8px;min-width:0;flex:1 1 auto;}
+  .tb-left>div{min-width:0;}
+  .tb-title{font-size:.95rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb-breadcrumb{display:none!important;}
+  .tb-right{gap:6px;flex:0 0 auto;}
+  .tb-search,.tb-date{display:none!important;}
+  .term-sel{max-width:112px!important;font-size:.68rem!important;padding:5px 6px!important;}
+  .tb-notif,.fbn-bell{width:36px!important;height:36px!important;}
+  .mob-menu{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;border:1.5px solid var(--border);background:var(--pale);color:var(--forest);flex-shrink:0;cursor:pointer;padding:0;}
+  .mob-menu svg{width:22px;height:22px;}
+  .page{padding:14px 12px 24px!important;}
+  /* الشبكات */
+  .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-bottom:14px!important;}
+  .stat-card{padding:14px!important;}
+  .stat-val{font-size:1.5rem!important;}
+  .grid-2,.grid-3,.grid-1-2,.grid-2-1,.form-grid-2,.form-grid-3{grid-template-columns:minmax(0,1fr)!important;}
+  .page [style*="grid-template-columns:repeat(4"],.page [style*="grid-template-columns: repeat(4"],
+  .page [style*="grid-template-columns:repeat(5"],.page [style*="grid-template-columns:repeat(6"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .page [style*="grid-template-columns:repeat(3"],.page [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .page [style*="grid-template-columns:1fr 1fr;"],.page [style*="grid-template-columns:1fr 1fr\""],.page [style*="grid-template-columns:2fr 1fr"],.page [style*="grid-template-columns:1fr 2fr"]{grid-template-columns:minmax(0,1fr)!important;}
+  /* الكروت والجداول: الجدول العريض بيتسحب بالعرض جوه الكارت */
+  .card{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .card-body,.card-body-0{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .card-body{padding:14px!important;}
+  .card-head{flex-wrap:wrap;gap:8px;padding:12px 14px!important;}
+  .tbl th,.tbl td{padding:9px 10px!important;}
+  .page table{max-width:none;}
+  .page > div,.page > section{max-width:100%;}
+  /* البانر */
+  .welcome-banner{padding:18px 16px!important;}
+  .wb-title{font-size:1.25rem!important;}
+  .wb-sub{font-size:.8rem!important;}
+  .wb-icon-wrap{display:none!important;}
+  /* النوافذ */
+  .overlay{padding:8px!important;align-items:flex-start!important;overflow-y:auto;}
+  .modal{width:100%!important;max-width:100%!important;max-height:none!important;margin:6px 0 20px!important;}
+  .modal-body{padding:16px!important;}
+  .modal-foot{flex-wrap:wrap;padding:12px 16px!important;}
+  .modal-head{padding:14px 16px!important;}
+  .notif-dropdown{position:fixed!important;top:62px!important;left:8px!important;right:8px!important;width:auto!important;}
+  .toast{left:12px!important;right:12px!important;bottom:16px!important;}
+  img,video,canvas,iframe{max-width:100%;}
+  .rep-sheet{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:16px 12px!important;}
+  .page [style*="display:flex"][style*="justify-content:space-between"]{flex-wrap:wrap;gap:8px;}
+  input,select,textarea{font-size:16px;}   /* iOS: مايعملش زووم عند الكتابة */
+}
+@media (max-width:600px){
+  .page [style*="grid-template-columns:repeat(2,1fr)"],.page [style*="grid-template-columns: repeat(2, 1fr)"],.page [style*="grid-template-columns:repeat(2, 1fr)"]{grid-template-columns:minmax(0,1fr)!important;}
+}
+@media (max-width:420px){
+  .stats-row{gap:8px!important;}
+  .stat-card{padding:12px!important;}
+  .stat-icon{font-size:1.25rem!important;margin-bottom:6px!important;}
+  .stat-val{font-size:1.3rem!important;}
+  .term-sel{max-width:96px!important;}
+}
+</style>
+<style id="mob-css-sv">
+/* 📱 إضافات المشرف على الموبايل (دفعة ٣٩) — فوق نسخة المدير */
+@media (max-width:900px){
+  /* شريط اختيار الأسبوع (المتابعة + التنبيهات) يلف بدل ما يتقص */
+  #page-weekly .card > div > div:first-child,#page-walerts .card > div > div:first-child{flex-wrap:wrap;justify-content:center;row-gap:6px;}
+  #page-weekly [style*="min-width:210px"],#page-walerts [style*="min-width:210px"]{min-width:0!important;flex:1 1 150px;}
+  /* خانات النوافذ بعرض الخانة (من غير ما تزق النافذة) */
+  .modal .fg input,.modal .fg select,.modal .fg textarea{width:100%;min-width:0;}
+  .modal [style*="grid-template-columns:repeat(3"],.modal [style*="grid-template-columns:repeat(4"],.modal [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .modal [style*="grid-template-columns:1fr 1fr;"],.modal [style*="grid-template-columns:1fr 1fr\""],.modal [style*="grid-template-columns:repeat(2,1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+</style>
 </head>
 <body>
 
@@ -1639,13 +1718,10 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
 <!-- ══════════════════════════════════════
      TOPBAR
 ══════════════════════════════════════ -->
-<!-- Sidebar overlay for mobile -->
-<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
 
 <div class="main">
 <div class="topbar">
   <div class="tb-left">
-    <div class="tb-menu-btn" onclick="toggleSidebar()" title="القائمة">≡</div>
     <div>
       <div class="tb-title" id="tb-title">🏠 لوحة القيادة</div>
       <div class="tb-breadcrumb" id="tb-breadcrumb">مدرسة التوحيد القرآنية — لوحة المشرف</div>
@@ -7893,24 +7969,9 @@ function updateSupervisorStats() {
 // ══════════════════════════════════════════════════════
 // SIDEBAR TOGGLE (Mobile)
 // ══════════════════════════════════════════════════════
-function toggleSidebar(){
-  const sb = document.querySelector('.sidebar');
-  const ov = document.getElementById('sb-overlay');
-  if(!sb) return;
-  const isOpen = sb.classList.contains('open');
-  if(isOpen){ closeSidebar(); }
-  else { sb.classList.add('open'); if(ov) ov.classList.add('show'); }
-}
-function closeSidebar(){
-  const sb = document.querySelector('.sidebar');
-  const ov = document.getElementById('sb-overlay');
-  if(sb) sb.classList.remove('open');
-  if(ov) ov.classList.remove('show');
-}
-// إغلاق الـ sidebar لما نتنقل على الموبايل
-document.addEventListener('click', function(e){
-  if(window.innerWidth <= 768 && e.target.closest('.sb-item')) closeSidebar();
-});
+// (دفعة ٣٩) الدرج بقى من mobSide() — آخر الملف (نفس المدير)
+function toggleSidebar(){ if(window.mobSide) window.mobSide(); }
+function closeSidebar(){ if(window.mobSide) window.mobSide(false); }
 
 // ══════════════════════════════════════════════════════
 // SUPERVISOR DASHBOARD — المقترح الأول
@@ -15758,6 +15819,40 @@ async function kfPaySave(sid,m){
 }
 </script>
 
+<script>
+/* ══════════ 📱 الموبايل (دفعة ٢٦) — زرار ☰ + درج القايمة الجانبية ══════════ */
+(function(){
+  function mobSmall(){ return window.matchMedia('(max-width:900px)').matches; }
+  window.mobSide=function(open){
+    const sb=document.querySelector('.sidebar'), sc=document.getElementById('mob-scrim'); if(!sb) return;
+    const on=(open===undefined)?!sb.classList.contains('mob-open'):!!open;
+    if(on&&!mobSmall()) return;
+    sb.classList.toggle('mob-open',on); if(sc) sc.classList.toggle('show',on);
+    document.body.classList.toggle('mob-lock',on);
+  };
+  function mobInit(){
+    if(document.getElementById('mob-menu')) return;
+    const left=document.querySelector('.topbar .tb-left'), sb=document.querySelector('.sidebar');
+    if(!left||!sb) return;
+    const b=document.createElement('button');
+    b.type='button'; b.id='mob-menu'; b.className='mob-menu'; b.title='القائمة'; b.setAttribute('aria-label','القائمة');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    b.addEventListener('click',function(e){ e.stopPropagation(); window.mobSide(); });
+    left.insertBefore(b,left.firstChild);
+    const sc=document.createElement('div'); sc.id='mob-scrim'; sc.className='mob-scrim';
+    sc.addEventListener('click',function(){ window.mobSide(false); });
+    document.body.appendChild(sc);
+    // اختيار صفحة من القايمة → القايمة تتقفل
+    sb.addEventListener('click',function(e){ if(mobSmall()&&e.target.closest('.sb-item')) setTimeout(function(){ window.mobSide(false); },80); });
+    window.addEventListener('resize',function(){ if(!mobSmall()) window.mobSide(false); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') window.mobSide(false); });
+    // سحب القايمة لليمين يقفلها
+    let x0=null; sb.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true});
+    sb.addEventListener('touchend',function(e){ if(x0!=null&&e.changedTouches[0].clientX-x0>60) window.mobSide(false); x0=null; },{passive:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mobInit); else mobInit();
+})();
+</script>
 <script src="pwa.js"></script>
 </body>
 </html>
