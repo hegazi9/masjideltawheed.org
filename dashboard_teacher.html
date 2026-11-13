@@ -15,6 +15,9 @@
      • التنقل: nav(this,"pageId") / navPage("pageId").
      • Supabase: window.db | الثيمات: theme.js | Toast: showToast().
      • Modals: openModal(id)/closeModal(id) | خروج: confirmLogout().
+     • دفعة ٤٢: ⏰ الاختبارات المتأخرة (page-lateexams — xl* / exam_late_*): اللي ما اختبرش الشهري/الربع سنوي «لم يختبر»
+       وأي معلم في القسم يختبره في أي وقت بنفس طريقة يوم الاختبار (متأخر) • التسميع التراكمي بيكمّل من آخر الشهر اللي فات (spChainStart)
+       • خطة فترة جديدة: البداية والاتجاه والأسطر متكمّلين من الفترة اللي قبلها
      • دفعة ٣٨: يوم الاختبار بالاختيار (تبديل الطلاب — exam_*) • نقاط الحفظ = متوسط الأوجه • خصم التأخير (دقيقة = نقطة) • نماذج الاختبار (عرض)
      • دفعة ٢٤: التجويد ٧ مستويات (مستوى شهري لكل طالب — tajweed_t) • نقاط التسميع ظاهرة قبل الحفظ
        • إضافة / حذف النقاط اليدوي + نقاط تحفيز الصلوات + الكروت الكبيرة «المكافأة» = للمشرف والمدير بس
@@ -832,6 +835,9 @@ html,body{height:100%;font-family:'Tajawal',sans-serif;background:var(--bg);colo
 
     <div class="sb-section">حلقاتي</div>
     <div class="sb-item" onclick="nav(this,'prayers')"><span class="sb-icon">🕌</span> تقرير الصلوات</div>
+    <div class="sb-item" onclick="nav(this,'lateexams')" style="position:relative;"><span class="sb-icon">⏰</span> الاختبارات المتأخرة
+      <span id="sb-xl-badge" style="display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);background:var(--red);color:#fff;font-size:.62rem;font-weight:800;border-radius:99px;padding:1px 7px;min-width:18px;text-align:center;line-height:1.6;"></span>
+    </div>
 
     <div class="sb-section">المتابعة</div>
     <div class="sb-item" onclick="nav(this,'reports')"><span class="sb-icon">📄</span> تقاريري</div>
@@ -881,6 +887,7 @@ html,body{height:100%;font-family:'Tajawal',sans-serif;background:var(--bg);colo
   <!-- شريط تبديل الحلقات -->
   <div id="circle-switcher" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;"></div>
   <div id="sp-dash-banner"></div>
+  <div id="xl-dash-banner"></div>
 
   <div class="qs-row">
     <div class="qs-card" onclick="navPage('students')"><div class="qs-icon">🕌</div><div><div class="qs-val" id="qs-circles">0</div><div class="qs-lbl">حلقاتي</div></div></div>
@@ -1207,6 +1214,14 @@ html,body{height:100%;font-family:'Tajawal',sans-serif;background:var(--bg);colo
   <div class="card">
     <div class="card-head" style="flex-wrap:wrap;gap:10px;"><div class="card-title">🕌 تقرير الصلوات</div><div id="prt-ctrl" style="display:flex;gap:8px;flex-wrap:wrap;"></div></div>
     <div class="card-body" id="prt-wrap"></div>
+  </div>
+</div>
+
+<!-- ══════════════ ⏰ الاختبارات المتأخرة (دفعة ٤٢) ══════════════ -->
+<div id="page-lateexams" class="page">
+  <div class="card">
+    <div class="card-head" style="flex-wrap:wrap;gap:10px;"><div class="card-title">⏰ الاختبارات المتأخرة</div><button class="btn btn-outline btn-sm" onclick="xlLoad()">🔄 تحديث</button></div>
+    <div class="card-body card-body-0" id="xl-wrap" style="overflow-x:auto;"></div>
   </div>
 </div>
 
@@ -2139,7 +2154,22 @@ async function spLoadCtx(){
     if(error) throw error; C.plan=data||null;
     C.recs=await spLoadRecs([C.st.id],P.from,P.to); C.loadFailed=false;
   }catch(e){ C.loadFailed=true; C.plan=null; C.recs=[]; }
+  C.prev=null;
+  if(!C.loadFailed&&!C.plan&&P.no>1){ try{ C.prev=await spPrevCarry(C.st.id,C.term.id,P.no); }catch(e){ C.prev=null; } }
   spRender();
+}
+// (دفعة ٤٢) خطة الفترة اللي قبلها: الاتجاه + الأسطر + «البداية» = الآية اللي بعد آخر هدف (أو آخر آية سمّعها لو سبق)
+async function spPrevCarry(sid,termId,no){
+  const {data:pp,error}=await db.from('student_plans').select('*').eq('student_id',sid).eq('term_id',termId).lt('period_no',no).order('period_no',{ascending:false}).limit(1).maybeSingle();
+  if(error) throw error; if(!pp) return null;
+  const dir=pp.direction||'forward', d=pp.data||{}, ph=d.hifz||{};
+  let end=null;
+  (d.sessions||[]).forEach(x=>{ if(x&&x.h&&x.h.s){ const v=spPos(dir,x.h.s,x.h.a); if(!end||v>end.v) end={v,pt:{s:x.h.s,a:x.h.a||1}}; } });
+  const rr=await spLoadRecs([sid],pp.period_from,pp.period_to);
+  rr.forEach(r=>{ if(r.type!=='new'||r.grade==='retry') return; const sf=spNum(r.surah_from); if(!sf) return; const st=spNum(r.surah_to)||sf;
+    const af=+r.ayah_from||1, at=(r.ayah_to!=null&&r.ayah_to!=='')?(+r.ayah_to):af;
+    [{s:sf,a:af},{s:st,a:at}].forEach(pt=>{ const v=spPos(dir,pt.s,pt.a); if(!end||v>end.v) end={v,pt}; }); });
+  return { no:pp.period_no, dir, lines:ph.lines||null, start:end?spNextPos(dir,end.pt):null, last:end?end.pt:null };
 }
 function spRender(){
   const C=SP_CTX, P=C.period, pl=C.plan, d=(pl&&pl.data)||{};
@@ -2154,7 +2184,8 @@ function spRender(){
   if(btn) btn.disabled=false;
   const nb=document.getElementById('sp-next-btn'); if(nb) nb.style.display=spNextStudent()?'':'none';
   const perOpts=C.periods.map(p=>'<option value="'+p.no+'"'+(p.no===P.no?' selected':'')+'>الفترة '+spAr(p.no)+': '+spFmt(p.from)+' ← '+spFmt(p.to)+(p.exam?' (اختبار)':'')+'</option>').join('');
-  const dir=(pl&&pl.direction)||'forward';
+  const PV=(!pl&&C.prev)?C.prev:null;   // (دفعة ٤٢) خطة جديدة: متكمّلة من الفترة اللي قبلها
+  const dir=(pl&&pl.direction)||(PV&&PV.dir)||'forward';
   const rowsHtml=dates.length?dates.map((dt,i)=>{ const x=ses[dt]||{};
     return '<tr><td style="white-space:nowrap;font-weight:700;">'+spAr(i+1)+'. '+spFmt(dt)+'</td>'
       +'<td><div style="display:flex;gap:6px;justify-content:center;">'+spPosInputs('sp-h-'+dt,x.h)+'</div></td>'
@@ -2168,8 +2199,9 @@ function spRender(){
     +'<option value="forward"'+(dir==='forward'?' selected':'')+'>'+SP_DIR_AR.forward+'</option>'
     +'<option value="backward"'+(dir==='backward'?' selected':'')+'>'+SP_DIR_AR.backward+'</option></select></div>'
     +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">'
-    +'<div class="sp-box"><h4>📖 الحفظ الجديد</h4><div class="sp-row">عدد الأسطر في الحلقة <input class="sp-in" id="sp-h-lines" type="number" min="1" style="width:70px;" value="'+(((d.hifz||{}).lines)||'')+'"></div>'
-    +'<div class="sp-row">البداية من '+spPosInputs('sp-h-start',(d.hifz||{}).start)+'</div></div>'
+    +'<div class="sp-box"><h4>📖 الحفظ الجديد</h4><div class="sp-row">عدد الأسطر في الحلقة <input class="sp-in" id="sp-h-lines" type="number" min="1" style="width:70px;" value="'+(((d.hifz||{}).lines)||(PV&&PV.lines)||'')+'"></div>'
+    +'<div class="sp-row">البداية من '+spPosInputs('sp-h-start',(d.hifz||{}).start||(PV&&PV.start))+'</div>'
+    +(PV&&PV.start?'<div style="font-size:.72rem;color:var(--jade);font-weight:700;line-height:1.7;">⤴️ متكمّلة من آخر الفترة '+spAr(PV.no)+' (آخر آية: '+spLbl(PV.last)+') — عدّلها لو لازم</div>':'')+'</div>'
     +(NR?'':'<div class="sp-box"><h4>🔁 المراجعة</h4><div class="sp-row">عدد الأسطر في الحلقة <input class="sp-in" id="sp-r-lines" type="number" min="1" style="width:70px;" value="'+(((d.rev||{}).lines)||'')+'"></div>'
     +'<div class="sp-row">البداية من '+spPosInputs('sp-r-start',(d.rev||{}).start)+'</div></div>')+'</div>'
     +'<div style="font-size:.76rem;color:var(--mid);margin-bottom:6px;">الهدف في كل حلقة: <b>إلى</b> سورة / آية</div>'
@@ -2305,11 +2337,12 @@ async function spViewGuest(sid){
     const {data,error}=await db.from('student_plans').select('*').eq('student_id',sid).eq('term_id',t.id).lte('period_from',D()).gte('period_to',D()).maybeSingle();
     if(error) throw error;
     if(!data){ body.innerHTML='<div class="empty" style="padding:30px;"><span class="empty-icon">📭</span>معلمه ('+esc(s.teacher||'—')+') لسه ما عملش خطة للفترة دي</div>'; return; }
-    const recs=await spLoadRecs([sid],data.period_from,data.period_to);
+    const recs=await spLoadRecs([sid],t.start_date,data.period_to);   // (دفعة ٤٢) من أول الدورة — التراكمي بيكمّل من الشهر اللي فات
     const ses=((data.data||{}).sessions||[]).find(x=>x.date===D()&&x.h&&x.h.s);
     const hs=((data.data||{}).hifz||{}).start, dir=data.direction||'forward';
+    const cs=(ses&&hs&&hs.s)?((await spChainStart(sid,data,recs))||hs):null;
     const tg=ses?('<div style="padding:9px 12px;border-radius:var(--r-sm);background:var(--gold-pale);color:#7a5200;font-weight:700;font-size:.8rem;margin-bottom:12px;">🎯 المطلوب النهارده (تراكمي): من '
-      +spLbl(hs&&hs.s?spCumStart(dir,hs,ses.h):ses.h)+' إلى '+spLbl(ses.h)+'</div>'):'<div style="font-size:.78rem;color:var(--light);margin-bottom:12px;">مفيش هدف محدد للنهارده في خطته</div>';
+      +spLbl(cs?spCumStart(dir,cs,ses.h):ses.h)+' إلى '+spLbl(ses.h)+'</div>'):'<div style="font-size:.78rem;color:var(--light);margin-bottom:12px;">مفيش هدف محدد للنهارده في خطته</div>';
     body.innerHTML='<div class="sp-row">معلمه: <b>'+esc(s.teacher||'—')+'</b> • الفترة '+spAr(data.period_no)+': '+spFmt(data.period_from)+' ← '+spFmt(data.period_to)+' • '+esc(SP_DIR_AR[dir]||'')+' • <span style="color:var(--light);">للعرض بس</span></div>'
       +tg+spProgressHtml(data,recs,D());
   }catch(e){ body.innerHTML='<div class="empty" style="padding:30px;color:var(--red);"><span class="empty-icon">⚠️</span>الخطة ما اتحمّلتش — '+esc(recFriendlyErr(e))+'</div>'; }
@@ -2382,7 +2415,8 @@ async function spEvalHint(sid,type){
     if(error) throw error;
     if(!same()) return;
     // التسميع اللي قبل النهارده (للتراكمي + الأوجه اللي محتاجة إعادة + حالة الخطة)
-    const recs=await evLoadPrev(sid, data?data.period_from:t.start_date);
+    // (دفعة ٤٢) من أول الدورة: التراكمي والأوجه المُعادة بيكمّلوا من الشهر اللي فات
+    const recs=await evLoadPrev(sid, t.start_date);
     if(!same()) return;
     if(type==='new'){ EV_PG.retry=evPendingRetry(recs); evRetryHint(); }
     if(!data){ if(type==='new'){ evPagesBuild(); evGrade(); } return; }
@@ -2392,12 +2426,17 @@ async function spEvalHint(sid,type){
     if(!today){ box.textContent='🎯 مفيش هدف '+(type==='new'?'حفظ':'مراجعة')+' محدد للنهارده في الخطة'; box.style.display=''; if(type==='new'){ evPagesBuild(); evGrade(); } return; }
     const prev=ses.filter(x=>x.date<D()).pop();
     const newFrom=prev?spNextPos(dir,prev[key]):(tr.start||null);
-    // ★ (دفعة ١٦) الحفظ تراكمي من أول خطة الفترة — آخر ٤ أوجه كاملة (+ الوجه اللي لسه ما اكتملش)
-    const from=(type==='new'&&tr.start&&tr.start.s)?spCumStart(dir,tr.start,today[key]):newFrom;
+    // ★ (دفعة ١٦) الحفظ تراكمي — آخر ٤ أوجه كاملة (+ الوجه اللي لسه ما اكتملش)
+    // ★ (دفعة ٤٢) والتراكمي بيكمّل من آخر الشهر اللي فات — مش بيبدأ من قدر الشهر الجديد
+    const cs=(type==='new'&&tr.start&&tr.start.s)?((await spChainStart(sid,data,recs))||tr.start):null;
+    if(!same()) return;
+    const from=cs?spCumStart(dir,cs,today[key]):newFrom;
+    const carried=!!(cs&&from&&spPos(dir,from.s,from.a)<spPos(dir,tr.start.s,tr.start.a));
     const nU=(type==='new'&&from)?spUnits(dir,from,today[key]).length:0;
     box.innerHTML='🎯 المطلوب النهارده'+(type==='new'?' (تراكمي)':'')+': من <b>'+spLbl(from)+'</b> إلى <b>'+spLbl(today[key])+'</b>'
       +(nU?' • '+toAr(nU)+' '+(nU>2&&nU<11?'أوجه':'وجه'):'')
       +(type==='new'&&newFrom&&!spSame(newFrom,from)?'<br><span style="font-weight:600;">📖 الجديد: من '+spLbl(newFrom)+'</span>':'')
+      +(carried?'<br><span style="font-weight:600;">⤴️ بيكمّل من آخر الشهر اللي فات (أول الفترة: '+spLbl(tr.start)+')</span>':'')
       +(tr.lines?(' • '+spAr(tr.lines)+' سطر'):'');
     box.style.display='';
     SP_EVAL={sid,type,plan:data,key,recs,prevTgt:prev?prev[key]:null};
@@ -2429,6 +2468,29 @@ function spUnits(dir,from,to){
   return out;
 }
 function spEndsPage(dir,pt){ const n=spNextPos(dir,pt); return spSame(n,pt) || spPg(n.s,n.a)!==spPg(pt.s,pt.a); }
+// ★ (دفعة ٤٢) التراكمي بيكمّل عبر الشهور: لو بداية خطة الفترة دي لازقة في آخر الفترة اللي قبلها (آخر هدف أو آخر آية سمّعها)
+//   بنفس الاتجاه → بداية التراكمي = بداية الفترة اللي قبلها (وهكذا لورا) — فأول حلقات الشهر الجديد بتشمل آخر أوجه الشهر اللي فات
+async function spChainStart(sid,plan,recs){
+  const dir=(plan&&plan.direction)||'forward', tr=((plan&&plan.data)||{}).hifz||{};
+  if(!tr.start||!tr.start.s) return null;
+  let prevs=[];
+  try{
+    const {data,error}=await db.from('student_plans').select('period_no,period_from,period_to,direction,data').eq('student_id',sid).eq('term_id',plan.term_id).lt('period_no',plan.period_no).order('period_no',{ascending:false});
+    if(error) throw error; prevs=data||[];
+  }catch(e){ return tr.start; }
+  let cur=tr.start;
+  for(const p of prevs){
+    if((p.direction||'forward')!==dir) break;
+    const ph=((p.data||{}).hifz)||{}; if(!ph.start||!ph.start.s) break;
+    let end=0;
+    ((p.data||{}).sessions||[]).forEach(x=>{ if(x&&x.h&&x.h.s){ const v=spPos(dir,x.h.s,x.h.a); if(v>end) end=v; } });
+    (recs||[]).forEach(r=>{ if(r.type!=='new'||r.grade==='retry'||r.date<p.period_from||r.date>p.period_to) return; const sp=spSpan(dir,r); if(sp&&sp[1]>end) end=sp[1]; });
+    const ps=spPos(dir,ph.start.s,ph.start.a), cp=spPos(dir,cur.s,cur.a);
+    if(!end||cp>end+1||cp<ps) break;
+    cur=ph.start;
+  }
+  return cur;
+}
 // بداية التسميع التراكمي: من أول الخطة لحد ما يكمّل ٤ أوجه — ولما يكمّل الخامس يتشال الأول وهكذا
 function spCumStart(dir,start,target){
   const u=spUnits(dir,start,target); if(!u.length) return start;
@@ -2758,7 +2820,7 @@ function planAllowed(){
 }
 
 
-const PAGE_TITLES = { splans:'🎯 خطة الطالب', prayers:'🕌 تقرير الصلوات',
+const PAGE_TITLES = { splans:'🎯 خطة الطالب', prayers:'🕌 تقرير الصلوات', lateexams:'⏰ الاختبارات المتأخرة',
   dashboard:'🏠 لوحة القيادة', circles:'🕌 حلقاتي', students:'👨‍🎓 طلاب الحلقة',
   attendance:'📅 الحضور', points:'🏆 النقاط والكروت',
   files:'📁 ملفات الطلاب', reports:'📄 تقاريري', training:'🎓 تأهيل المعلمين',
@@ -3091,6 +3153,7 @@ function nav(el, pageId, fromPopstate){
   if(pageId==='files') renderFiles();
   if(pageId==='splans') renderStudentPlans();
   if(pageId==='prayers') renderPrayers();
+  if(pageId==='lateexams') xlRender();
   if(pageId==='reports') mrInitReports();
   if(pageId==='training') loadTraining();
   if(pageId==='library') loadLibraryBooks();
@@ -3184,6 +3247,7 @@ async function boot(){
   await loadTodayGuests();
   loadUnreadMsgCount();
   loadTraining();
+  xlLoad();   // (دفعة ٤٢) الاختبارات المتأخرة
   renderDashboard();
 }
 
@@ -3224,6 +3288,7 @@ function renderDashboard(){
   document.getElementById('qs-today').textContent=todayC.length?todayC.length:'لا يوجد';
   loadTeacherCurriculum();
   spDashBanner();
+  xlDashBanner();
 }
 
 // ══ الخطط والمقررات — عرض فقط للمعلم (يقرأ نفس جدول المدير/المشرف) ══
@@ -3879,6 +3944,7 @@ function renderStudents(){
   }).join('');
   loadTodayRecitation(list);
   tPtsRefresh(); tPtsAuto();
+  xlPaintRows();   // (دفعة ٤٢) «لم يختبر»
 }
 // ══ ⭐ نقاط الطالب: الرصيد (بيتحدّث تلقائي) + آخر الحركات — (دفعة ٢٤) الإضافة والحذف للمشرف والمدير بس ══
 function tPtsCell(s){
@@ -3964,24 +4030,26 @@ function examConfig(c){
   return e ? { kind:e.kind, total:+e.total||0, date:(e.of||date), cols:(e.cols||[]).map(x=>[x[0],x[1],+x[2]||0]) } : null;
 }
 let EXAM_CFG=null, EXAM_LIST=[], EXAM_PICK=[], EXAM_SEQ=0, EXAM_FAIL=false;
+// (دفعة ٤٢) نفس مودال الدرجة للاختبار المتأخر: EX_MODE = day / late • في late المفتاح = uid (تاريخ الاختبار|الطالب)
+let EX_MODE='day', XL_LIST=[], XL_PICK=[], XL_SEQ=0, XL_FAIL=false, XL_LOADED=false;
 let EX_REC={};                         // القدر المطلوب لكل طالب (كاش): {f,t,dir,n,pages,pno,from,to,key,kind} أو {none:true}
 let EX_PF={ q:'', br:'all', free:true, open:false };
 function exNorm(t){ return String(t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim(); }
-function exStu(sid){ return EXAM_LIST.find(x=>String(x.id)===String(sid))||null; }
-function exCols(sid){ const s=exStu(sid); return ((s&&s.cfg&&s.cfg.cols)||[]).map(x=>[x[0],x[1],+x[2]||0]); }
-function examScoreOf(sid,col){ const s=exStu(sid); return (s&&s.exam&&s.exam[col])||null; }
-function examFinal(sid){
+function exStu(sid,mode){ const late=(mode||EX_MODE)==='late'; return (late?XL_LIST:EXAM_LIST).find(x=>String(late?x.uid:x.id)===String(sid))||null; }
+function exCols(sid,mode){ const s=exStu(sid,mode); return ((s&&s.cfg&&s.cfg.cols)||[]).map(x=>[x[0],x[1],+x[2]||0]); }
+function examScoreOf(sid,col,mode){ const s=exStu(sid,mode); return (s&&s.exam&&s.exam[col])||null; }
+function examFinal(sid,mode){
   let sum=0, any=false;
-  exCols(sid).forEach(([k])=>{ const g=examScoreOf(sid,k); if(g&&g.score!=null){ sum+=(+g.score||0); any=true; } });
+  exCols(sid,mode).forEach(([k])=>{ const g=examScoreOf(sid,k,mode); if(g&&g.score!=null){ sum+=(+g.score||0); any=true; } });
   return any?sum:null;
 }
-function examCell(sid,col,lbl,max){
-  const g=examScoreOf(sid,col);
-  if(g&&g.score!=null) return `<span style="cursor:pointer;font-weight:800;color:var(--emerald);background:var(--pale);padding:4px 10px;border-radius:99px;display:inline-block;" onclick="openExamGrade('${sid}','${col}')">${toAr(g.score)}<span style="color:var(--light);font-weight:600;">/${toAr(g.max)}</span></span>`;
-  return `<button class="btn btn-ghost btn-xs" onclick="openExamGrade('${sid}','${col}')">📝 ${esc(String(lbl).replace('درجة ',''))}</button>`;
+function examCell(sid,col,lbl,max,mode){
+  const g=examScoreOf(sid,col,mode), m=(mode||EX_MODE)==='late'?",'late'":'';
+  if(g&&g.score!=null) return `<span style="cursor:pointer;font-weight:800;color:var(--emerald);background:var(--pale);padding:4px 10px;border-radius:99px;display:inline-block;" onclick="openExamGrade('${sid}','${col}'${m})">${toAr(g.score)}<span style="color:var(--light);font-weight:600;">/${toAr(g.max)}</span></span>`;
+  return `<button class="btn btn-ghost btn-xs" onclick="openExamGrade('${sid}','${col}'${m})">📝 ${esc(String(lbl).replace('درجة ',''))}</button>`;
 }
-function examFinalCell(sid){
-  const f=examFinal(sid), s=exStu(sid);
+function examFinalCell(sid,mode){
+  const f=examFinal(sid,mode), s=exStu(sid,mode);
   if(f==null) return '<span style="color:var(--light);">—</span>';
   return `<span style="font-weight:900;color:var(--gold);font-size:.95rem;">${toAr(f)}<span style="color:var(--light);font-weight:600;font-size:.8rem;">/${toAr((s&&s.cfg&&+s.cfg.total)||'')}</span></span>`;
 }
@@ -4026,7 +4094,7 @@ async function exLoadAll(){
     return;
   }
   exRenderPicker(); exRenderList();
-  EXAM_LIST.forEach(s=>{ if(!EX_REC[s.id]) exLoadRecited(s.id).then(()=>exPaintReq(s.id)); else exPaintReq(s.id); });
+  EXAM_LIST.forEach(s=>{ if(!EX_REC[s.id]) exLoadRecited(s.id,'day').then(()=>exPaintReq(s.id,'day')); else exPaintReq(s.id,'day'); });
 }
 function exRenderPicker(){
   const ctl=document.getElementById('ex-pick-ctl'), box=document.getElementById('ex-pick-box'); if(!ctl||!box) return;
@@ -4066,8 +4134,8 @@ async function exClaim(sid){
   finally{ _exBusy=false; }
 }
 async function exRelease(sid){
-  const s=exStu(sid); if(!s) return;
-  const n=exCols(sid).filter(([k])=>examScoreOf(sid,k)).length;
+  const s=exStu(sid,'day'); if(!s) return;
+  const n=exCols(sid,'day').filter(([k])=>examScoreOf(sid,k,'day')).length;
   if(!confirm('شيل '+s.name+' من قايمتك؟'+(n?'\nالدرجات اللي اتسجّلت ('+toAr(n)+') هتفضل في ملفه.':''))) return;
   try{ const {error}=await db.rpc('exam_release',{p_date:D(), p_student:sid}); if(error) throw error;
     showToast('🗑️ اتشال من قايمتك'); exLoadAll(); }
@@ -4080,7 +4148,7 @@ function exRenderList(){
   const groups={};
   EXAM_LIST.forEach(s=>{ const k=JSON.stringify([(s.cfg||{}).kind,(s.cfg||{}).total,(s.cfg||{}).cols]); (groups[k]=groups[k]||[]).push(s); });
   box.innerHTML=Object.keys(groups).map(k=>{
-    const L=groups[k], cfg=L[0].cfg||{}, cols=exCols(L[0].id), brs=[...new Set(L.map(s=>s.branch))];
+    const L=groups[k], cfg=L[0].cfg||{}, cols=exCols(L[0].id,'day'), brs=[...new Set(L.map(s=>s.branch))];
     return `${Object.keys(groups).length>1?`<div style="padding:8px 18px;background:var(--pale);font-size:.8rem;font-weight:800;color:var(--emerald);">📋 ${esc(cfg.kind||'')} — ${esc(brs.join('، '))} • من ${toAr(cfg.total||'')}</div>`:''}
     <table class="tbl tbl-students" style="min-width:960px;">
       <thead><tr>
@@ -4093,8 +4161,8 @@ function exRenderList(){
         <td><div style="display:flex;align-items:center;gap:9px;"><div class="avatar">${esc((s.name||'ط')[0])}</div><div><strong>${esc(s.name)}</strong>
           <div style="font-size:.7rem;color:var(--light);">${esc(s.branch||'')}${s.teacher_name?' • '+(MY_GENDER==='إناث'?'معلمتها':'معلمه')+': '+esc(s.teacher_name):''}</div></div></div></td>
         <td id="exreq-${s.id}" style="font-size:.76rem;color:var(--mid);line-height:1.7;">⏳</td>
-        ${cols.map(([kk,lbl,mx])=>`<td style="text-align:center;" id="exg-${s.id}-${kk}">${examCell(s.id,kk,lbl,mx)}</td>`).join('')}
-        <td style="text-align:center;" id="exfin-${s.id}">${examFinalCell(s.id)}</td>
+        ${cols.map(([kk,lbl,mx])=>`<td style="text-align:center;" id="exg-${s.id}-${kk}">${examCell(s.id,kk,lbl,mx,'day')}</td>`).join('')}
+        <td style="text-align:center;" id="exfin-${s.id}">${examFinalCell(s.id,'day')}</td>
         <td style="text-align:center;"><button class="btn btn-xs btn-danger" onclick="exRelease('${s.id}')" title="شيل من قايمتي">×</button></td>
       </tr>`).join('')}</tbody>
     </table>`;
@@ -4112,9 +4180,11 @@ function exRangeFromRecs(recs,dirHint){
   R.forEach(x=>[x.f,x.t].forEach(p=>{ const v=spPos(dir,p.s,p.a); if(!lo||v<lo.v) lo={v,p}; if(!hi||v>hi.v) hi={v,p}; }));
   return {dir, f:lo.p, t:hi.p, n:R.length, pages:spUnits(dir,lo.p,hi.p).length};
 }
-async function exLoadRecited(sid){
+async function exLoadRecited(sid,mode){
+  const late=(mode||EX_MODE)==='late', ls=late?exStu(sid,'late'):null;   // (دفعة ٤٢) المتأخر: تاريخ الاختبار الأصلي
   try{
-    const {data,error}=await db.rpc('exam_recited',{p_date:D(), p_student:sid}); if(error) throw error;
+    if(late&&!(ls&&ls.cfg&&ls.cfg.key)) throw new Error('no exam');
+    const {data,error}=await db.rpc('exam_recited',{p_date:late?ls.cfg.key:D(), p_student:late?ls.id:sid}); if(error) throw error;
     const d=data||{}, rg=exRangeFromRecs(d.recs,d.direction);
     EX_REC[sid]=Object.assign({pno:d.pno, from:d.from, to:d.to, key:d.key, kind:d.kind}, rg||{none:true});
   }catch(e){ EX_REC[sid]={err:true}; }
@@ -4127,10 +4197,11 @@ function exReqText(R){
   if(R.none) return '<span style="color:var(--light);">مفيش تسميع حفظ متسجّل '+(per?'في '+per:'')+' — حدّد المدى بإيدك</span>';
   return '<b style="color:var(--forest);">من '+spLbl(R.f)+' إلى '+spLbl(R.t)+'</b><br>'+toAr(R.pages)+' '+(R.pages>2&&R.pages<11?'أوجه':'وجه')+' • سمّع '+toAr(R.n)+' '+(R.n>2&&R.n<11?'مرات':'مرة')+(per?'<br><span style="color:var(--light);">'+per+'</span>':'');
 }
-function exPaintReq(sid){ const el=document.getElementById('exreq-'+sid); if(el) el.innerHTML=exReqText(EX_REC[sid]); }
-function reflectExamRow(sid){
-  exCols(sid).forEach(([k,lbl,mx])=>{ const el=document.getElementById('exg-'+sid+'-'+k); if(el) el.innerHTML=examCell(sid,k,lbl,mx); });
-  const fin=document.getElementById('exfin-'+sid); if(fin) fin.innerHTML=examFinalCell(sid);
+function exPaintReq(sid,mode){ const el=document.getElementById(((mode||EX_MODE)==='late'?'xlreq-':'exreq-')+sid); if(el) el.innerHTML=exReqText(EX_REC[sid]); }
+function reflectExamRow(sid,mode){
+  mode=mode||EX_MODE; const pre=mode==='late'?'xl':'ex';
+  exCols(sid,mode).forEach(([k,lbl,mx])=>{ const el=document.getElementById(pre+'g-'+sid+'-'+k); if(el) el.innerHTML=examCell(sid,k,lbl,mx,mode); });
+  const fin=document.getElementById(pre+'fin-'+sid); if(fin) fin.innerHTML=examFinalCell(sid,mode);
 }
 // ── نماذج الاختبار المنشورة (للمعلم — عرض وطباعة) ──
 let EXF_BR=null;
@@ -4164,12 +4235,13 @@ let EX_CTX={sid:null,col:null,max:0,lbl:''};
 const EX_PG_COLS=['quran','hifz'];
 let EXP={ rows:[], val:{}, dir:'forward' };
 function exIsPg(){ return EX_PG_COLS.includes(EX_CTX.col); }
-function openExamGrade(sid,col){
+function openExamGrade(sid,col,mode){
+  EX_MODE=mode==='late'?'late':'day';   // (دفعة ٤٢)
   const s=exStu(sid); if(!s) return;
   const cfg=exCols(sid).find(x=>x[0]===col); if(!cfg) return;
   const [,lbl,mx]=cfg;
   EX_CTX={sid,col,max:mx,lbl};
-  document.getElementById('ex-title').textContent='📝 '+lbl+' — '+s.name;
+  document.getElementById('ex-title').textContent='📝 '+lbl+' — '+s.name+(EX_MODE==='late'?' • ⏰ '+((s.cfg&&s.cfg.kind)||'')+' (متأخر)':'');
   const g=examScoreOf(sid,col);
   document.getElementById('ex-errors').value=(g&&g.errors!=null)?g.errors:'';
   const pgm=exIsPg();
@@ -4202,9 +4274,9 @@ function exReadRange(){
   return {f,t};
 }
 async function exApplyRecited(sid,fill){
-  const hint=document.getElementById('ex-pg-hint');
-  const R=EX_REC[sid]&&!EX_REC[sid].err?EX_REC[sid]:await exLoadRecited(sid);
-  exPaintReq(sid);
+  const hint=document.getElementById('ex-pg-hint'), mode=EX_MODE;
+  const R=EX_REC[sid]&&!EX_REC[sid].err?EX_REC[sid]:await exLoadRecited(sid,mode);
+  exPaintReq(sid,mode);
   if(!EX_CTX||EX_CTX.sid!==sid) return;
   if(!R||R.err){ hint.textContent='⚠️ اللي سمّعه الطالب ما اتحمّلش — حدّد المدى بإيدك'; return; }
   if(R.none){ hint.textContent='📌 مفيش تسميع حفظ متسجّل للطالب في الشهر ده — حدّد مدى الاختبار (من / إلى) بإيدك'; return; }
@@ -4265,17 +4337,175 @@ async function saveExamGrade(){
     score=Math.max(0,max-e);
   }
   _exSaving=true;
+  const late=EX_MODE==='late';   // (دفعة ٤٢) المتأخر بيتسجّل على تاريخ الاختبار الأصلي
   try{
     if(!(await ensureFreshSession())) throw new Error('JWT expired');
-    const {data,error}=await db.rpc('exam_save_grade',{p_date:D(), p_student:sid, p_col:col, p_val:Object.assign({errors:e, score}, extra)});
+    const pv=Object.assign({errors:e, score}, extra);
+    const {data,error}=late
+      ? await db.rpc('exam_late_save_grade',{p_exam_date:s.cfg.key, p_student:s.id, p_col:col, p_val:pv})
+      : await db.rpc('exam_save_grade',{p_date:D(), p_student:sid, p_col:col, p_val:pv});
     if(error) throw error; if(!data) throw new Error('ما اتحفظش');
     s.exam=s.exam||{}; s.exam[col]=data;
-  }catch(e3){ showToast('❌ الدرجة ما اتحفظتش — '+String((e3&&e3.message)||recFriendlyErr(e3))); return; }
+  }catch(e3){ showToast('❌ الدرجة ما اتحفظتش — '+String((e3&&e3.message)||recFriendlyErr(e3)).replace(/^.*?ERROR:\s*/,'')); return; }
   finally{ _exSaving=false; }
-  reflectExamRow(sid);
+  reflectExamRow(sid, late?'late':'day');
   closeModal('modal-exam');
-  showToast('✅ '+lbl+': '+toAr(score)+'/'+toAr(max)+(extra.grade?' — '+GRADE_AR[extra.grade]:''));
-  const p=EXAM_PICK.find(x=>String(x.id)===String(sid)); if(p) p.graded=exCols(sid).filter(([k])=>examScoreOf(sid,k)).length;
+  showToast('✅ '+lbl+': '+toAr(score)+'/'+toAr(max)+(extra.grade?' — '+GRADE_AR[extra.grade]:'')+(late?' • ⏰ متأخر':''));
+  if(late){ XL_PICK=XL_PICK.filter(x=>x.uid!==sid); xlBadge(); xlDashBanner(); xlPaintRows(); return; }
+  const p=EXAM_PICK.find(x=>String(x.id)===String(sid)); if(p) p.graded=exCols(sid,'day').filter(([k])=>examScoreOf(sid,k,'day')).length;
+}
+
+// ══════════════ ⏰ الاختبارات المتأخرة (دفعة ٤٢) ══════════════
+// اللي ما اختبرش الاختبار الشهري / الربع سنوي (ميعاده خلص ومفيش ولا درجة متسجّلة) = «لم يختبر» — من الشهري التاني (٢٧/١١ و٢٩/١١)
+// أي معلم في القسم (بنين / بنات) ياخده ويختبره في أي وقت بنفس طريقة يوم الاختبار — والدرجة بتتسجّل على تاريخ الاختبار الأصلي + «متأخر»
+// وولي الأمر بيوصله إشعار «لسه ما اختبرش» (exam_missed_dispatch) ونتيجته لما تتسجّل (parent_exam_dispatch)
+// RPC: exam_late_list / exam_late_claim / exam_late_release / exam_late_save_grade (+ exam_recited للقدر المطلوب)
+let XL_PF={ q:'', br:'all', ex:'all', free:true, open:false };
+function xlUid(date,id){ return String(date||'')+'|'+String(id||''); }
+function xlDateAr(iso){ return iso?spFmt(String(iso).slice(0,10)):''; }
+function xlFem(){ return MY_GENDER==='إناث'; }
+function xlOwnMissed(){ return XL_PICK.filter(x=>x.own); }
+async function xlLoad(){
+  const seq=++XL_SEQ;
+  try{
+    if(!(await ensureFreshSession())) throw new Error('JWT expired');
+    const {data,error}=await db.rpc('exam_late_list'); if(error) throw error;
+    if(seq!==XL_SEQ) return;
+    const d=data||{};
+    XL_PICK=(Array.isArray(d.pick)?d.pick:[]).map(x=>Object.assign({uid:xlUid(x.date,x.id)},x));
+    XL_LIST=(Array.isArray(d.mine)?d.mine:[]).map(x=>Object.assign({uid:xlUid(x.cfg&&x.cfg.key,x.id)},x));
+    XL_FAIL=false; XL_LOADED=true;
+  }catch(e){
+    if(seq!==XL_SEQ) return;
+    XL_FAIL=true; console.warn('[late exams]',e);
+  }
+  xlBadge(); xlDashBanner(); xlPaintRows();
+  const pg=document.getElementById('page-lateexams');
+  if(pg&&pg.classList.contains('active')){ xlRenderPicker(); xlRenderList(); }
+}
+function xlBadge(){ const b=document.getElementById('sb-xl-badge'); if(!b) return; const n=xlOwnMissed().length; b.style.display=n?'':'none'; b.textContent=toAr(n); }
+function xlDashBanner(){
+  const box=document.getElementById('xl-dash-banner'); if(!box) return;
+  const own=xlOwnMissed(); if(!own.length){ box.innerHTML=''; return; }
+  const byEx={}; own.forEach(x=>{ const k=(x.kind||'الاختبار')+' — '+xlDateAr(x.date); (byEx[k]=byEx[k]||[]).push(x); });
+  box.innerHTML='<div class="card" style="border-right:4px solid var(--red);margin-bottom:18px;"><div class="card-body" style="padding:14px 16px;">'
+    +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div style="font-weight:800;color:var(--forest);flex:1;min-width:200px;">⏰ '+toAr(own.length)+(xlFem()?' من طالبات حلقتك ما اختبروش':' من طلاب حلقتك ما اختبروش')+' — اختبرهم في أي وقت</div>'
+    +'<button class="btn btn-primary btn-sm" onclick="navPage(\'lateexams\')">📝 اختبرهم دلوقتي</button></div>'
+    +Object.keys(byEx).map(k=>'<div style="font-size:.78rem;color:var(--mid);margin-top:8px;line-height:1.9;"><b style="color:var(--red);">'+esc(k)+':</b> '
+      +byEx[k].map(x=>esc(x.name)+(x.examiner_id?' <span style="color:var(--light);">(مع '+esc(x.examiner_name||'معلم')+')</span>':'')).join('، ')+'</div>').join('')
+    +'</div></div>';
+}
+function xlPaintRows(){
+  const tb=document.getElementById('students-body'); if(!tb) return;
+  tb.querySelectorAll('.xl-tag').forEach(e=>e.remove());
+  xlOwnMissed().forEach(x=>{
+    const tr=document.getElementById('rrow-'+x.id); if(!tr||!tr.children[1]) return;
+    const host=tr.children[1].firstElementChild||tr.children[1];
+    const sp=document.createElement('span'); sp.className='xl-tag'; sp.title='اضغط عشان تختبره';
+    sp.style.cssText='font-size:.62rem;font-weight:800;color:var(--red);background:var(--red-pale);border:1px solid #f3c7c2;padding:1px 8px;border-radius:99px;cursor:pointer;white-space:nowrap;';
+    sp.textContent='⏰ لم '+(xlFem()?'تختبر':'يختبر')+' '+String(x.kind||'الاختبار').replace(/^الاختبار\s*/,'');
+    sp.onclick=()=>navPage('lateexams'); host.appendChild(sp);
+  });
+}
+function xlRender(){
+  const wrap=document.getElementById('xl-wrap'); if(!wrap) return;
+  const F=xlFem();
+  wrap.innerHTML=`
+    <div style="padding:12px 18px;background:linear-gradient(135deg,var(--red-pale),#fff);border-bottom:1px solid var(--border);font-size:.8rem;color:var(--mid);line-height:1.9;">
+      ⏰ ${F?'الطالبات':'الطلاب'} اللي ما اختبروش الاختبار الشهري أو الربع سنوي (ميعاده خلص ومفيش ولا درجة متسجّلة).<br>
+      أي ${F?'معلمة':'معلم'} في القسم ياخد ${F?'الطالبة ويختبرها':'الطالب ويختبره'} <b>في أي وقت</b> بنفس طريقة يوم الاختبار — والدرجة بتتسجّل على تاريخ الاختبار الأصلي وتتعلّم <b>«متأخر»</b>، والنتيجة بتوصل لولي الأمر.
+    </div>
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);background:var(--white);">
+      <div style="font-size:.84rem;font-weight:800;color:var(--forest);margin-bottom:8px;">👥 ${F?'اختار الطالبة اللي هتختبرها':'اختار الطالب اللي هتختبره'}</div>
+      <div style="position:relative;max-width:560px;">
+        <input type="text" id="xl-pick-q" class="tb-search" autocomplete="off" placeholder="🔍 اكتب الاسم…" style="width:100%;max-width:none;" oninput="XL_PF.q=this.value;XL_PF.open=true;xlRenderPicker()" onfocus="XL_PF.open=true;xlRenderPicker()">
+        <div id="xl-pick-box" style="display:none;position:absolute;top:calc(100% + 4px);right:0;left:0;background:#fff;border:1.5px solid var(--border);border-radius:var(--r-sm);box-shadow:var(--shadow-lg);max-height:340px;overflow-y:auto;z-index:60;"></div>
+      </div>
+      <div id="xl-pick-ctl" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;"></div>
+    </div>
+    <div id="xl-my-list"><div class="empty" style="padding:30px;"><span class="empty-icon">⏳</span>جاري التحميل…</div></div>`;
+  if(!window._xlDocClick){ window._xlDocClick=true;
+    document.addEventListener('click',e=>{ const b=document.getElementById('xl-pick-box'), q=document.getElementById('xl-pick-q');
+      if(b&&q&&!b.contains(e.target)&&e.target!==q){ XL_PF.open=false; b.style.display='none'; } }); }
+  if(XL_LOADED){ xlRenderPicker(); xlRenderList(); }
+  xlLoad();
+}
+function xlRenderPicker(){
+  const ctl=document.getElementById('xl-pick-ctl'), box=document.getElementById('xl-pick-box'); if(!ctl||!box) return;
+  const F=xlFem(), brs=[...new Set(XL_PICK.map(s=>s.branch).filter(Boolean))], exs=[...new Set(XL_PICK.map(s=>String(s.date)))].sort();
+  const exLbl=d=>{ const x=XL_PICK.find(s=>String(s.date)===d); return ((x&&x.kind)||'اختبار')+' ('+xlDateAr(d)+')'; };
+  ctl.innerHTML=(exs.length>1?['all'].concat(exs).map(d=>'<button class="btn btn-xs '+(XL_PF.ex===d?'btn-primary':'btn-outline')+'" onclick="XL_PF.ex=\''+esc(d)+'\';XL_PF.open=true;xlRenderPicker()">'+(d==='all'?'كل الاختبارات':esc(exLbl(d)))+'</button>').join(''):'')
+    +(brs.length>1?['all'].concat(brs).map(b=>'<button class="btn btn-xs '+(XL_PF.br===b?'btn-primary':'btn-outline')+'" onclick="XL_PF.br=\''+esc(b)+'\';XL_PF.open=true;xlRenderPicker()">'+(b==='all'?'كل الشعب':esc(b))+'</button>').join(''):'')
+    +'<label style="display:flex;align-items:center;gap:5px;font-size:.76rem;font-weight:700;color:var(--mid);cursor:pointer;"><input type="checkbox" '+(XL_PF.free?'checked':'')+' onchange="XL_PF.free=this.checked;XL_PF.open=true;xlRenderPicker()" style="accent-color:var(--jade);"> اللي محدش أخدهم بس</label>'
+    +'<span style="font-size:.72rem;color:var(--light);margin-right:auto;">ما اختبروش في القسم: '+toAr(XL_PICK.length)+' • من حلقتك: '+toAr(xlOwnMissed().length)+' • معاك: '+toAr(XL_LIST.length)+'</span>';
+  if(!XL_PF.open||(XL_FAIL&&!XL_LOADED)){ box.style.display='none'; return; }
+  const q=exNorm(XL_PF.q);
+  let L=XL_PICK.filter(s=>(XL_PF.br==='all'||s.branch===XL_PF.br)&&(XL_PF.ex==='all'||String(s.date)===XL_PF.ex)&&(!q||exNorm(s.name).includes(q)));
+  if(XL_PF.free) L=L.filter(s=>!s.examiner_id);
+  L.sort((a,b)=>(b.own?1:0)-(a.own?1:0));
+  box.style.display='block';
+  if(!L.length){ box.innerHTML='<div style="padding:14px;text-align:center;color:var(--light);font-size:.82rem;">'+(XL_PICK.length?'مفيش مطابقين':'الحمد لله — مفيش '+(F?'طالبات':'طلاب')+' متأخرين عن اختبار في قسمك')+'</div>'; return; }
+  box.innerHTML=L.slice(0,80).map(s=>{
+    const meCl=XL_LIST.some(x=>x.uid===s.uid), other=s.examiner_id&&!meCl;
+    const tag=meCl?'<span class="badge bg-green">✅ معاك</span>':(other?'<span class="badge bg-gray">🔒 مع '+esc(s.examiner_name||'معلم تاني')+'</span>':'');
+    return '<div style="padding:9px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;cursor:'+(other||meCl?'default':'pointer')+';'+(other?'opacity:.6;':'')+'"'
+      +(other||meCl?'':' onclick="xlClaim(\''+esc(s.uid)+'\')" onmouseover="this.style.background=\'var(--pale)\'" onmouseout="this.style.background=\'#fff\'"')+'>'
+      +'<div class="avatar" style="width:30px;height:30px;font-size:.76rem;">'+esc((s.name||'ط')[0])+'</div>'
+      +'<div style="flex:1;min-width:0;"><div style="font-weight:700;color:var(--forest);font-size:.86rem;">'+esc(s.name)+(s.own?' <span style="font-size:.66rem;color:var(--jade);">(من حلقتك)</span>':'')+'</div>'
+      +'<div style="font-size:.72rem;color:var(--light);">'+esc(s.branch||'')+(s.teacher_name?' • '+(F?'معلمتها':'معلمه')+': '+esc(s.teacher_name):'')+'</div>'
+      +'<div style="font-size:.7rem;color:var(--red);font-weight:700;">⏰ لم '+(F?'تختبر':'يختبر')+' '+esc(s.kind||'الاختبار')+' — '+xlDateAr(s.date)+'</div></div>'+tag+'</div>';
+  }).join('')+(L.length>80?'<div style="padding:8px;text-align:center;font-size:.72rem;color:var(--light);">اكتب جزء من الاسم عشان تضيّق القايمة</div>':'');
+}
+let _xlBusy=false;
+async function xlClaim(uid){
+  if(_xlBusy) return;
+  const p=XL_PICK.find(x=>x.uid===uid); if(!p) return;
+  _xlBusy=true;
+  try{
+    const {error}=await db.rpc('exam_late_claim',{p_exam_date:p.date, p_student:p.id}); if(error) throw error;
+    XL_PF.q=''; XL_PF.open=false; const q=document.getElementById('xl-pick-q'); if(q) q.value='';
+    showToast('✅ '+p.name+' اتضاف لقايمتك — القدر المطلوب ظاهر في الجدول');
+    await xlLoad();
+  }catch(e){ showToast('⚠️ '+String((e&&e.message)||recFriendlyErr(e)).replace(/^.*?ERROR:\s*/,'')); xlLoad(); }
+  finally{ _xlBusy=false; }
+}
+async function xlRelease(uid){
+  const s=exStu(uid,'late'); if(!s) return;
+  const n=exCols(uid,'late').filter(([k])=>examScoreOf(uid,k,'late')).length;
+  if(!confirm('شيل '+s.name+' من قايمتك؟'+(n?'\nالدرجات اللي اتسجّلت ('+toAr(n)+') هتفضل في ملفه.':''))) return;
+  try{ const {error}=await db.rpc('exam_late_release',{p_exam_date:s.cfg.key, p_student:s.id}); if(error) throw error;
+    showToast('🗑️ اتشال من قايمتك'); xlLoad(); }
+  catch(e){ showToast('⚠️ '+String((e&&e.message)||recFriendlyErr(e)).replace(/^.*?ERROR:\s*/,'')); }
+}
+function xlRenderList(){
+  const box=document.getElementById('xl-my-list'); if(!box) return;
+  const F=xlFem();
+  if(XL_FAIL&&!XL_LOADED){ box.innerHTML='<div class="empty" style="padding:30px;color:var(--red);"><span class="empty-icon">⚠️</span>القايمة ما اتحمّلتش — تأكد من الاتصال<br><button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="xlLoad()">🔄 إعادة المحاولة</button></div>'; return; }
+  if(!XL_LIST.length){ box.innerHTML='<div class="empty" style="padding:34px;"><span class="empty-icon">👆</span>قايمتك فاضية — '+(F?'اختار الطالبة اللي هتختبرها':'اختار الطالب اللي هتختبره')+' من فوق</div>'; return; }
+  const groups={};
+  XL_LIST.forEach(s=>{ const c=s.cfg||{}; const k=JSON.stringify([c.key,c.kind,c.total,c.cols]); (groups[k]=groups[k]||[]).push(s); });
+  box.innerHTML=Object.keys(groups).map(k=>{
+    const L=groups[k], cfg=L[0].cfg||{}, cols=exCols(L[0].uid,'late'), brs=[...new Set(L.map(s=>s.branch))];
+    return `<div style="padding:8px 18px;background:var(--red-pale);font-size:.8rem;font-weight:800;color:var(--red);">⏰ ${esc(cfg.kind||'')} — ${xlDateAr(cfg.key)} • ${esc(brs.join('، '))} • من ${toAr(cfg.total||'')}</div>
+    <table class="tbl tbl-students" style="min-width:960px;">
+      <thead><tr>
+        <th style="text-align:center;width:42px;">م</th><th>الاسم</th><th style="min-width:200px;">📖 المطلوب (اللي سمّعه في الشهر)</th>
+        ${cols.map(([,lbl])=>`<th style="text-align:center;">${esc(lbl)}</th>`).join('')}
+        <th style="text-align:center;">الدرجة النهائية</th><th style="text-align:center;"></th>
+      </tr></thead>
+      <tbody>${L.map((s,i)=>`<tr>
+        <td style="text-align:center;color:var(--light);font-size:.78rem;">${toAr(i+1)}</td>
+        <td><div style="display:flex;align-items:center;gap:9px;"><div class="avatar">${esc((s.name||'ط')[0])}</div><div><strong>${esc(s.name)}</strong>
+          <div style="font-size:.7rem;color:var(--light);">${esc(s.branch||'')}${s.teacher_name?' • '+(F?'معلمتها':'معلمه')+': '+esc(s.teacher_name):''}</div>
+          <div style="font-size:.66rem;color:var(--red);font-weight:700;">⏰ متأخر${s.late_date?' — أخدته '+xlDateAr(s.late_date):''}</div></div></div></td>
+        <td id="xlreq-${s.uid}" style="font-size:.76rem;color:var(--mid);line-height:1.7;">⏳</td>
+        ${cols.map(([kk,lbl,mx])=>`<td style="text-align:center;" id="xlg-${s.uid}-${kk}">${examCell(s.uid,kk,lbl,mx,'late')}</td>`).join('')}
+        <td style="text-align:center;" id="xlfin-${s.uid}">${examFinalCell(s.uid,'late')}</td>
+        <td style="text-align:center;"><button class="btn btn-xs btn-danger" onclick="xlRelease('${s.uid}')" title="شيل من قايمتي">×</button></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }).join('')+'<div style="padding:10px 18px;font-size:.72rem;color:var(--light);">اضغط زرار المادة لتسجيل الدرجة — بتتحفظ في ملف '+(F?'الطالبة':'الطالب')+' على تاريخ الاختبار الأصلي وتتعلّم «متأخر»، والنتيجة بتوصل لولي الأمر.</div>';
+  XL_LIST.forEach(s=>{ if(!EX_REC[s.uid]) exLoadRecited(s.uid,'late').then(()=>exPaintReq(s.uid,'late')); else exPaintReq(s.uid,'late'); });
 }
 
 // ══ ATTENDANCE ══

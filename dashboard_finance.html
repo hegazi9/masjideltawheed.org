@@ -1882,7 +1882,7 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
     <div class="section-title" style="margin-bottom:0;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg> السُّلف (قرض حسن)</div>
     <button class="btn btn-primary" onclick="openAdvModal()">➕ إضافة سُلفة</button>
   </div>
-  <div style="font-size:.78rem;color:var(--light);margin-bottom:16px;line-height:1.8;">لو حد أخد من المدرسة فلوس على سبيل القرض الحسن — المبلغ بيتخصم من الخزنة، ولما يرجّعه اضغط «تم الرد» فيرجع الخزنة.</div>
+  <div style="font-size:.78rem;color:var(--light);margin-bottom:16px;line-height:1.8;">لو حد أخد من المدرسة فلوس على سبيل القرض الحسن — المبلغ بيتخصم من الخزنة، ولما يرجّعه (كله أو جزء منه) سجّل «الرد» بالمبلغ اللي رجع — كل جزء بيتسجّل بتاريخه ويرجع الخزنة (أو المحفظة)، والباقي بيفضل عليه لحد ما يكمّل.</div>
   <div class="card">
     <div class="card-head">
       <div class="card-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg> سجل السُّلف — <span class="term-name-lbl"></span></div>
@@ -1894,8 +1894,8 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
           <th style="text-align:center;">م</th><th>اللي أخد السلفة</th><th>المبلغ</th>
           <th>اتصرفت من</th><th>سلّمها</th><th>التاريخ</th>
           <th style="text-align:center;border-right:2px solid var(--border);">الرد</th>
-          <th style="text-align:center;">تاريخ الرد</th><th style="text-align:center;">رجعت في</th>
-          <th style="text-align:center;border-left:2px solid var(--border);">سجّل الرد</th>
+          <th style="text-align:center;">اترّد</th><th style="text-align:center;">الباقي</th>
+          <th style="text-align:center;border-left:2px solid var(--border);">آخر رد</th>
           <th>ملاحظات</th>
         </tr></thead>
         <tbody id="fin-adv-tbody"></tbody>
@@ -1914,7 +1914,7 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
     <div class="section-title" style="margin-bottom:0;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg> العملاء</div>
     <button class="btn btn-primary" onclick="openClientModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 5v14"/><path d="M5 12h14"/></svg> إضافة عميل</button>
   </div>
-  <div style="font-size:.78rem;color:var(--light);margin-bottom:16px;">«عليه» = سُلف لسه ما اترّدتش • «له» = ديون لسه ما اتسدّدتش • المحافظ = واردات <span class="term-name-lbl"></span> اللي اتدفعت فودافون كاش أو انستاباي (والديون كمان).</div>
+  <div style="font-size:.78rem;color:var(--light);margin-bottom:16px;">«عليه» = الباقي من سُلف لسه ما اترّدتش • «له» = ديون لسه ما اتسدّدتش • المحافظ = واردات <span class="term-name-lbl"></span> اللي اتدفعت فودافون كاش أو انستاباي (والديون كمان) • تقدر تحصّل جزء من المبلغ ويتسجّل بتاريخه، والباقي يفضل معلّق (📜 السجل).</div>
   <div class="stats-row" style="margin-bottom:18px;">
     <div class="stat-card"><div class="stat-label">عدد العملاء</div><div class="stat-value" id="cl-k-count">—</div></div>
     <div class="stat-card"><div class="stat-label">إجمالي «عليهم»</div><div class="stat-value" id="cl-k-owe">—</div></div>
@@ -1935,9 +1935,9 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
           <th style="text-align:center;">له</th>
           <th style="text-align:center;">الصافي</th>
           <th style="text-align:center;border-right:2px solid var(--border);">محفظة فودافون كاش</th>
-          <th style="text-align:center;border-left:2px solid var(--border);">تم التحصيل</th>
+          <th style="text-align:center;border-left:2px solid var(--border);">التحصيل</th>
           <th style="text-align:center;">محفظة انستاباي</th>
-          <th style="text-align:center;">تم التحصيل</th>
+          <th style="text-align:center;">التحصيل</th>
         </tr></thead>
         <tbody id="fin-clients-tbody"></tbody>
       </table>
@@ -2486,7 +2486,7 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
         <div class="fg full"><label>التاريخ</label>
           <input type="text" id="adv-date" readonly style="background:#f3f4f6;text-align:center;font-weight:700;"></div>
       </div>
-      <div class="alert-strip alert-ok" style="font-size:.76rem;">السلفة بتتخصم من الخزنة — ولما ترجع اضغط «تم الرد» في السجل.</div>
+      <div class="alert-strip alert-ok" style="font-size:.76rem;">السلفة بتتخصم من الخزنة — ولما ترجع (كلها أو جزء منها) سجّل الرد من السجل، وكل جزء بيتسجّل بتاريخه.</div>
     </div>
     <div class="modal-foot" style="justify-content:center;gap:16px;">
       <button class="btn btn-primary" style="min-width:130px;" onclick="saveAdvance(this)">💾 حفظ</button>
@@ -2504,7 +2504,11 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
     </div>
     <div class="modal-body">
       <div class="alert-strip alert-warn" id="adp-info"></div>
-      <div class="form-grid-2">
+      <div id="adp-hist" style="margin-bottom:12px;overflow-x:auto;"></div>
+      <div class="form-grid-2" id="adp-form">
+        <div class="fg full"><label>المبلغ اللي رجع (ج.م) *</label>
+          <input type="number" id="adp-amount" min="0" step="1" autocomplete="off" oninput="finAdpAmt()">
+          <div id="adp-left" style="font-size:.74rem;font-weight:700;margin-top:5px;color:var(--mid);"></div></div>
         <div class="fg full"><label>رجعت في *</label>
           <select id="adp-pay" onchange="finAdpPayChange()">
             <option value="cash">الخزنة (نقدي)</option><option value="vodafone_cash">محفظة فودافون كاش</option>
@@ -2521,7 +2525,7 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
       </div>
     </div>
     <div class="modal-foot" style="justify-content:center;gap:16px;">
-      <button class="btn btn-primary" style="min-width:130px;" onclick="confirmAdvPay(this)">✔ تأكيد الرد</button>
+      <button class="btn btn-primary" style="min-width:130px;" id="adp-confirm" onclick="confirmAdvPay(this)">✔ تأكيد الرد</button>
       <button class="btn btn-outline" onclick="closeModal('modal-fin-adv-pay')">إلغاء</button>
     </div>
   </div>
@@ -2592,7 +2596,7 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
 <div class="overlay" id="modal-fin-collect2">
   <div class="modal" style="max-width:640px;">
     <div class="modal-head">
-      <div class="modal-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M20 6 9 17l-5-5"/></svg> تم التحصيل — اختر البنود</div>
+      <div class="modal-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M20 6 9 17l-5-5"/></svg> التحصيل من محفظة العميل — اختر البنود</div>
       <button class="modal-close" onclick="closeModal('modal-fin-collect2')">×</button>
     </div>
     <div class="modal-body">
@@ -2606,6 +2610,9 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
         <span style="font-weight:800;color:var(--forest);">إجمالي المحدَّد</span>
         <span style="font-weight:800;color:var(--emerald);" id="col2-sum">٠ ج.م</span>
       </div>
+      <div class="fg"><label>المبلغ اللي اتحصّل فعلاً (ج.م) *</label>
+        <input type="number" id="col2-amt" min="0" step="1" autocomplete="off" oninput="col2AmtHint()">
+        <div id="col2-amt-hint" style="font-size:.74rem;font-weight:700;margin-top:5px;color:var(--mid);">لو اتحصّل جزء بس اكتب المبلغ — الباقي بيفضل معلّق، وكل تحصيل بيتسجّل بتاريخه</div></div>
       <div class="fg"><label>اسم مستلم مبلغ التحصيل *</label>
         <input type="text" id="col2-by" placeholder="اكتب اسم المستلم" autocomplete="off"></div>
       <div class="fg"><label>تاريخ التحصيل</label>
@@ -2614,6 +2621,23 @@ td.fin-unc-c .badge{filter:grayscale(1);opacity:.6;}
     <div class="modal-foot" style="justify-content:center;gap:16px;">
       <button class="btn btn-primary" style="min-width:130px;" onclick="confirmCollect2(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;"><path d="M20 6 9 17l-5-5"/></svg> تأكيد التحصيل</button>
       <button class="btn btn-outline" onclick="closeModal('modal-fin-collect2')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- (دفعة ٤٢) سجل التحصيل من محفظة عميل — كل تحصيل بتاريخه -->
+<div class="overlay" id="modal-fin-colhist">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <div class="modal-title">📜 سجل التحصيل</div>
+      <button class="modal-close" onclick="closeModal('modal-fin-colhist')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert-strip alert-ok" id="colh-info"></div>
+      <div id="colh-list" style="overflow-x:auto;"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:center;">
+      <button class="btn btn-outline" onclick="closeModal('modal-fin-colhist')">إغلاق</button>
     </div>
   </div>
 </div>
@@ -2728,7 +2752,11 @@ function finHijriYear(){
 
 /* ══ حالة التحصيل من محافظ العملاء ══ */
 function finUnc(r){ return !!r && r.pay_method !== 'cash' && !r.collected; }
-function finUncBadge(r){ return finUnc(r) ? ' <span class="badge bg-gray" style="font-size:.6rem;">غير محصَّل</span>' : ''; }
+function finUncBadge(r){
+  if(!finUnc(r)) return '';
+  const c = Number(r.collected_amount||0);   // (دفعة ٤٢) تحصيل جزئي
+  return c > 0 ? ' <span class="badge bg-gold" style="font-size:.6rem;">محصَّل جزئياً '+finMoney(c)+'</span>' : ' <span class="badge bg-gray" style="font-size:.6rem;">غير محصَّل</span>';
+}
 
 /* ══ وسيلة الدفع → المستلم ══ */
 function finPayChange(p){
@@ -2908,6 +2936,7 @@ async function finReverse(table, id, reload){
     const r = (rows||[])[0];
     if(!r){ showToast('⚠️ السجل غير موجود'); return; }
     if(r.reversed || r.reversal_of){ showToast('⚠️ هذا البند ملغى بالفعل'); return; }
+    if(!r.collected && Number(r.collected_amount||0) > 0){ showToast('⚠️ البند ده اتحصّل منه جزء من محفظة العميل — مينفعش يتلغي'); return; }   // (دفعة ٤٢)
     const me = finMe(), today = finTodayISO();
     const dcol = FIN_REV_DATE_COL[table] || 'date';
     const nr = Object.assign({}, r);
@@ -2918,6 +2947,7 @@ async function finReverse(table, id, reload){
     nr.notes = 'قيد عكسي لبند ' + finDateAr(r[dcol]) + (r.notes ? ' — ' + r.notes : '');
     nr.created_by = me.id;
     if('collected' in nr) nr.collected = true;
+    if('collected_amount' in nr) nr.collected_amount = 0;
     if('receipt_url' in nr){ nr.receipt_url = null; nr.receipt_path = null; }
     if('due_month' in nr) nr.due_month = null;
     // ١) احجز البند الأصلي أولاً (reversed=false → true) — صف واحد بس = إحنا أول واحد
@@ -3839,7 +3869,8 @@ async function confirmDebtPay(btn){
 }
 
 /* ══════════ السُّلف — قرض حسن (دفعة ٢٨) ══════════
-   السلفة بتتخصم من الخزنة (أو من محفظة) • «تم الرد» بيرجّعها للخزنة (أو لمحفظة) */
+   السلفة بتتخصم من الخزنة (أو من محفظة) • الرد بيرجّعها للخزنة (أو لمحفظة)
+   (دفعة ٤٢) الرد على أجزاء: كل جزء سطر في fin_advance_payments بتاريخه (RPC fin_advance_repay) — والباقي بيفضل عليه */
 function finAdvPayChange(){
   const m = document.getElementById('adv-pay').value, w = document.getElementById('adv-wallet-wrap');
   if(m === 'cash') w.style.display = 'none'; else { w.style.display = ''; finFillWallet('adv-wallet'); }
@@ -3887,24 +3918,31 @@ async function loadFinAdvances(){
   const tb = document.getElementById('fin-adv-tbody'); if(!tb) return;
   tb.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--light);padding:26px;">جاري التحميل…</td></tr>';
   try{
-    const { data, error } = await selectAll(db.from('fin_advances').select('*')
-      .order('repaid',{ascending:true}).order('date',{ascending:false}).order('created_at',{ascending:false}));
-    if(error) throw error;
-    const rows = (data || []).filter(r => finInTerm(r, r.date));
+    const [res, pres] = await Promise.all([
+      selectAll(db.from('fin_advances').select('*')
+        .order('repaid',{ascending:true}).order('date',{ascending:false}).order('created_at',{ascending:false}).order('id')),
+      selectAll(db.from('fin_advance_payments').select('*').order('date').order('created_at').order('id'))
+    ]);
+    if(res.error) throw res.error; if(pres.error) throw pres.error;
+    const PAY = {}; (pres.data||[]).forEach(x => (PAY[x.advance_id] = PAY[x.advance_id] || []).push(x));
+    const rows = (res.data || []).filter(r => finInTerm(r, r.date));
+    rows.forEach(r => { r._pays = PAY[r.id] || []; r._paid = r._pays.reduce((a,x)=>a+Number(x.amount||0),0); r._left = Math.max(0, Number(r.amount||0) - r._paid); });
     window._finAdv = rows;
     const all_  = rows.reduce((a,r)=>a+Number(r.amount||0),0);
-    const open_ = rows.filter(r => !r.repaid).reduce((a,r)=>a+Number(r.amount||0),0);
+    const back_ = rows.reduce((a,r)=>a+r._paid,0);
+    const open_ = rows.reduce((a,r)=>a+r._left,0);
     const tot = document.getElementById('fin-adv-total');
-    if(tot) tot.textContent = 'اتصرف: ' + finMoney(all_) + ' • لسه ما اترّدش: ' + finMoney(open_);
+    if(tot) tot.textContent = 'اتصرف: ' + finMoney(all_) + ' • اترّد: ' + finMoney(back_) + ' • الباقي: ' + finMoney(open_);
     if(!rows.length){
       tb.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--light);padding:34px;">لا توجد سُلف مسجّلة في «'+finEsc(finTermLbl())+'»</td></tr>';
       return;
     }
     tb.innerHTML = rows.map((r,i) => {
-      const done = !!r.repaid;
+      const done = r._left <= 0, part = !done && r._paid > 0, last = r._pays[r._pays.length-1], n = r._pays.length;
+      const histBtn = n ? '<div><button class="btn btn-ghost btn-xs" style="margin-top:4px;" onclick="openAdvPay(\''+r.id+'\',true)">📜 الأجزاء ('+finAr(n)+')</button></div>' : '';
       const doneCell = done
-        ? '<span class="badge bg-green">'+finIcon('check',12)+' اترّدت</span>'
-        : '<button class="btn btn-gold btn-xs" onclick="openAdvPay(\''+r.id+'\')">'+finIcon('undo2',12)+' تم الرد</button>';
+        ? '<span class="badge bg-green">'+finIcon('check',12)+' اترّدت كاملة</span>' + histBtn
+        : '<button class="btn btn-gold btn-xs" onclick="openAdvPay(\''+r.id+'\')">'+finIcon('undo2',12)+(part ? ' رد جزء تاني' : ' تسجيل رد')+'</button>' + histBtn;
       return '<tr'+(done?' style="opacity:.72;"':'')+'>'
         + '<td style="text-align:center;font-weight:700;color:var(--light);">'+finAr(i+1)+'</td>'
         + '<td style="font-weight:700;color:var(--forest);">'+finEsc(r.borrower_name||'—')+'</td>'
@@ -3913,10 +3951,10 @@ async function loadFinAdvances(){
         + '<td>'+finEsc(r.given_by_name||'—')+'</td>'
         + '<td>'+finDateAr(r.date)+'</td>'
         + '<td style="text-align:center;border-right:2px solid var(--border);">'+doneCell+'</td>'
-        + '<td style="text-align:center;">'+(done ? finDateAr(r.repaid_date) : '<span class="fin-cell-none">—</span>')+'</td>'
-        + '<td style="text-align:center;">'+(done ? finPayFromCell(r.repaid_pay_method, r.repaid_wallet_owner) : '<span class="fin-cell-none">—</span>')+'</td>'
-        + '<td style="text-align:center;border-left:2px solid var(--border);">'+(done ? finEsc(r.repaid_by_name||'—') : '<span class="fin-cell-none">—</span>')+'</td>'
-        + '<td style="font-size:.74rem;color:var(--light);">'+finEsc([r.notes, r.repaid_notes].filter(Boolean).join(' — ')||'—')+'</td>'
+        + '<td style="text-align:center;">'+(r._paid ? '<span style="font-weight:800;color:var(--emerald);">'+finMoney(r._paid)+'</span><div style="font-size:.66rem;color:var(--light);">'+finAr(n)+' '+(n>1?'أجزاء':'جزء')+'</div>' : '<span class="fin-cell-none">—</span>')+'</td>'
+        + '<td style="text-align:center;">'+(done ? '<span class="fin-cell-none">—</span>' : '<span style="font-weight:800;color:var(--red);">'+finMoney(r._left)+'</span>')+'</td>'
+        + '<td style="text-align:center;border-left:2px solid var(--border);">'+(last ? finDateAr(last.date)+'<div style="font-size:.66rem;margin-top:2px;">'+finPayFromCell(last.pay_method, last.wallet_owner)+'</div><div style="font-size:.66rem;color:var(--light);">'+finEsc(last.by_name||'—')+'</div>' : '<span class="fin-cell-none">—</span>')+'</td>'
+        + '<td style="font-size:.74rem;color:var(--light);">'+finEsc([r.notes].concat(r._pays.map(x=>x.notes)).filter(Boolean).join(' — ')||'—')+'</td>'
         + '</tr>';
     }).join('');
   }catch(e){
@@ -3931,23 +3969,51 @@ function finAdpPayChange(){
   if(m === 'cash') w.style.display = 'none'; else { w.style.display = ''; finFillWallet('adp-wallet'); }
 }
 
-function openAdvPay(id){
+// (دفعة ٤٢) viewOnly = عرض الأجزاء اللي اترّدت بس
+function openAdvPay(id, viewOnly){
   const a = (window._finAdv||[]).find(x => x.id === id); if(!a) return;
   ADV_PAY_ID = id;
+  const left = a._left != null ? a._left : Math.max(0, Number(a.amount||0) - Number(a.repaid_amount||0)), P = a._pays || [];
   document.getElementById('adp-info').innerHTML =
-    '<div><strong>'+finEsc(a.borrower_name)+'</strong> — سلفة '+finMoney(a.amount)+' — من '+finDateAr(a.date)+'</div>';
-  document.getElementById('adp-pay').value   = 'cash';
-  document.getElementById('adp-notes').value = '';
-  document.getElementById('adp-by').value    = finMe().name;
-  document.getElementById('adp-date').value  = finDateAr(finTodayISO());
-  finAdpPayChange();
+    '<div><strong>'+finEsc(a.borrower_name)+'</strong> — سلفة '+finMoney(a.amount)+' — من '+finDateAr(a.date)+'</div>'
+    + '<div style="margin-top:4px;">اترّد: <strong>'+finMoney(a._paid||0)+'</strong> • الباقي: <strong style="color:'+(left>0?'var(--red)':'var(--emerald)')+';">'+finMoney(left)+'</strong></div>';
+  document.getElementById('adp-hist').innerHTML = P.length
+    ? '<div style="font-size:.78rem;font-weight:800;color:var(--forest);margin-bottom:6px;">📜 الأجزاء اللي اترّدت</div>'
+      + '<table class="tbl" style="font-size:.74rem;"><thead><tr><th>التاريخ</th><th>المبلغ</th><th>رجعت في</th><th>سجّله</th><th>ملاحظات</th></tr></thead><tbody>'
+      + P.map(x => '<tr><td>'+finDateAr(x.date)+'</td><td class="fin-cell-amt">'+finMoney(x.amount)+'</td><td>'+finPayFromCell(x.pay_method, x.wallet_owner)+'</td><td>'+finEsc(x.by_name||'—')+'</td><td style="color:var(--light);">'+finEsc(x.notes||'—')+'</td></tr>').join('')
+      + '</tbody></table>'
+    : '';
+  const ro = !!viewOnly || left <= 0;
+  document.getElementById('adp-form').style.display = ro ? 'none' : '';
+  const cb = document.getElementById('adp-confirm'); if(cb) cb.style.display = ro ? 'none' : '';
+  if(!ro){
+    document.getElementById('adp-amount').value = left;
+    document.getElementById('adp-pay').value   = 'cash';
+    document.getElementById('adp-notes').value = '';
+    document.getElementById('adp-by').value    = finMe().name;
+    document.getElementById('adp-date').value  = finDateAr(finTodayISO());
+    finAdpPayChange(); finAdpAmt();
+  }
   openModal('modal-fin-adv-pay');
+}
+
+function finAdpAmt(){
+  const a = (window._finAdv||[]).find(x => x.id === ADV_PAY_ID), el = document.getElementById('adp-left'); if(!a || !el) return;
+  const v = parseFloat(document.getElementById('adp-amount').value), left = a._left || 0;
+  if(!(v > 0)){ el.textContent = 'الباقي دلوقتي: ' + finMoney(left); el.style.color = 'var(--mid)'; return; }
+  if(v > left + 1e-9){ el.textContent = '⚠️ أكبر من الباقي (' + finMoney(left) + ')'; el.style.color = 'var(--red)'; return; }
+  const rest = left - v;
+  el.textContent = rest > 0 ? 'رد جزئي — هيفضل عليه ' + finMoney(rest) : '✔ كده السلفة هتترد كاملة';
+  el.style.color = rest > 0 ? 'var(--gold)' : 'var(--emerald)';
 }
 
 async function confirmAdvPay(btn){
   const a = (window._finAdv||[]).find(x => x.id === ADV_PAY_ID);
   if(!a){ showToast('⚠️ لم يتم تحديد السلفة'); return; }
-  if(a.repaid){ showToast('⚠️ السلفة دي اترّدت قبل كده'); return; }
+  if((a._left||0) <= 0){ showToast('⚠️ السلفة دي اترّدت كاملة قبل كده'); return; }
+  const amt = parseFloat(document.getElementById('adp-amount').value);
+  if(!(amt > 0)){ showToast('⚠️ اكتب المبلغ اللي رجع'); return; }
+  if(amt > a._left + 1e-9){ showToast('⚠️ المبلغ أكبر من الباقي (' + finMoney(a._left) + ')'); return; }
   const payM = document.getElementById('adp-pay').value;
   let wallet = null;
   if(payM !== 'cash'){
@@ -3955,20 +4021,19 @@ async function confirmAdvPay(btn){
     if(!wallet){ showToast('⚠️ اختر المحفظة اللي الفلوس رجعت فيها'); return; }
   }
   finBusy(btn, true);
-  const me = finMe();
   try{
-    const { data: chk, error } = await db.from('fin_advances').update({
-      repaid: true, repaid_amount: a.amount, repaid_date: finTodayISO(),
-      repaid_pay_method: payM, repaid_wallet_owner: wallet,
-      repaid_by_name: me.name, repaid_by_id: me.id,
-      repaid_notes: (document.getElementById('adp-notes').value||'').trim() || null
-    }).eq('id', a.id).eq('repaid', false).select('id');
+    const { data, error } = await db.rpc('fin_advance_repay', {
+      p_advance: a.id, p_amount: amt, p_pay_method: payM, p_wallet: wallet,
+      p_notes: (document.getElementById('adp-notes').value||'').trim() || null
+    });
     if(error) throw error;
-    if(!chk || chk.length !== 1){ showToast('⚠️ السلفة اترّدت قبل كده أو الصلاحية مرفوضة'); finBusy(btn, false); loadFinAdvances(); return; }
-    finSavedToast('✅ تم رد السلفة — رجعت ' + (payM === 'cash' ? 'الخزنة' : 'محفظة ' + wallet));
+    if(!data || !data.ok) throw new Error('ما اتسجّلش');
+    const where = payM === 'cash' ? 'الخزنة' : 'محفظة ' + wallet;
+    finSavedToast(data.repaid ? '✅ السلفة اترّدت كاملة — آخر جزء رجع ' + where
+                              : '✅ اتسجّل رد ' + finMoney(amt) + ' — رجع ' + where + ' • الباقي ' + finMoney(data.remaining));
     closeModal('modal-fin-adv-pay');
     loadFinAdvances();
-  }catch(e){ showToast('❌ تعذّر التأكيد: '+(e.message||e.code||'')); }
+  }catch(e){ showToast('❌ تعذّر التسجيل: ' + String(e.message||e.code||'').replace(/^.*?ERROR:\s*/,'')); }
   finBusy(btn, false);
 }
 
@@ -4066,25 +4131,28 @@ async function loadFinClients(){
   const tb = document.getElementById('fin-clients-tbody'); if(!tb) return;
   tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--light);padding:26px;">جاري التحميل…</td></tr>';
   try{
-    const [cl, adv, dbt, d1, d2, d3, d4] = await Promise.all([
+    const [cl, adv, advp, dbt, d1, d2, d3, d4, colr] = await Promise.all([
       getFinClients(true),
-      selectAll(db.from('fin_advances').select('borrower_name,amount,repaid,date').order('id')),
-      selectAll(db.from('fin_debts').select('creditor_name,receiver,pay_method,amount,repaid,date,collected,collected_by,collected_date').order('id')),
-      selectAll(db.from('fin_donations').select('receiver,pay_method,amount,collected,collected_by,collected_date,reversed,date').order('id')),
-      selectAll(db.from('fin_sponsorships').select('receiver,pay_method,amount,collected,collected_by,collected_date,reversed,date,term_id').order('id')),
-      selectAll(db.from('fin_subscriptions').select('receiver,pay_method,amount,collected,collected_by,collected_date,reversed,paid_date,term_id').order('id')),
-      selectAll(db.from('fin_ijaza_subs').select('receiver,pay_method,amount,collected,collected_by,collected_date,reversed,paid_date').order('id')),
+      selectAll(db.from('fin_advances').select('id,borrower_name,amount,repaid,date').order('id')),
+      selectAll(db.from('fin_advance_payments').select('advance_id,amount').order('id')),   // (دفعة ٤٢)
+      selectAll(db.from('fin_debts').select('creditor_name,receiver,pay_method,amount,repaid,date,collected,collected_by,collected_date,collected_amount').order('id')),
+      selectAll(db.from('fin_donations').select('receiver,pay_method,amount,collected,collected_by,collected_date,collected_amount,reversed,date').order('id')),
+      selectAll(db.from('fin_sponsorships').select('receiver,pay_method,amount,collected,collected_by,collected_date,collected_amount,reversed,date,term_id').order('id')),
+      selectAll(db.from('fin_subscriptions').select('receiver,pay_method,amount,collected,collected_by,collected_date,collected_amount,reversed,paid_date,term_id').order('id')),
+      selectAll(db.from('fin_ijaza_subs').select('receiver,pay_method,amount,collected,collected_by,collected_date,collected_amount,reversed,paid_date').order('id')),
+      selectAll(db.from('fin_collections').select('client_name,wallet,amount,date,collected_by').order('date').order('id')),   // (دفعة ٤٢) سجل التحصيل
     ]);
-    [adv, dbt, d1, d2, d3, d4].forEach(x => { if(x.error) throw x.error; });
+    [adv, advp, dbt, d1, d2, d3, d4, colr].forEach(x => { if(x.error) throw x.error; });
     const map = {};
     const touch = nm => {
       const k = finNorm(nm); if(!k) return null;
       if(!map[k]) map[k] = { name:(nm||'').trim(), owe:0, due:0,
-        vodafone_cash:{ total:0, pend:0, by:null, date:null }, instapay:{ total:0, pend:0, by:null, date:null } };
+        vodafone_cash:{ total:0, pend:0, part:0, by:null, date:null }, instapay:{ total:0, pend:0, part:0, by:null, date:null } };
       return map[k];
     };
     cl.forEach(c => touch(c.name));
-    (adv.data||[]).filter(r => finInTerm(r, r.date)).forEach(r => { const o = touch(r.borrower_name); if(o && !r.repaid) o.owe += Number(r.amount||0); });
+    const paidOf = {}; (advp.data||[]).forEach(r => { paidOf[r.advance_id] = (paidOf[r.advance_id]||0) + Number(r.amount||0); });
+    (adv.data||[]).filter(r => finInTerm(r, r.date)).forEach(r => { const o = touch(r.borrower_name), left = Math.max(0, Number(r.amount||0) - (paidOf[r.id]||0)); if(o && left > 0) o.owe += left; });
     (dbt.data||[]).filter(r => finInTerm(r, r.date)).forEach(r => { const o = touch(r.creditor_name); if(o && !r.repaid) o.due += Number(r.amount||0); });
     [d1,d2,d3,d4,dbt].forEach(res => (res.data||[]).forEach(r => {
       if(r.pay_method !== 'vodafone_cash' && r.pay_method !== 'instapay') return;
@@ -4092,9 +4160,13 @@ async function loadFinClients(){
       const o = touch(r.receiver); if(!o) return;
       const w = o[r.pay_method];
       w.total += Number(r.amount||0);
-      if(!r.collected) w.pend += Number(r.amount||0);
+      if(!r.collected){ const ca = Number(r.collected_amount||0); w.pend += Number(r.amount||0) - ca; w.part += ca; }
       else if(r.collected_by && (!w.date || String(r.collected_date||'') >= String(w.date||''))){ w.by = r.collected_by; w.date = r.collected_date; }
     }));
+    (colr.data||[]).filter(c => finInTerm(c, c.date)).forEach(c => {
+      const o = touch(c.client_name); if(!o || !o[c.wallet]) return; const w = o[c.wallet];
+      if(!w.date || String(c.date||'') >= String(w.date||'')){ w.by = c.collected_by; w.date = c.date; }
+    });
 
     const rows = Object.values(map).sort((a,b) => a.name.localeCompare(b.name,'ar'));
     window._finClientRows = rows;
@@ -4121,14 +4193,17 @@ async function loadFinClients(){
       if(!o.total) return '<td style="'+st+'"><span class="fin-cell-none">—</span></td>';
       return '<td style="'+st+'"><div class="fin-cell-amt">'+finMoney(o.total)+'</div>'
         + (o.pend > 0 ? '<div style="font-size:.68rem;color:var(--red);font-weight:700;margin-top:2px;">معلّق: '+finMoney(o.pend)+'</div>' : '')
+        + (o.part > 0 ? '<div style="font-size:.64rem;color:var(--gold);font-weight:700;margin-top:1px;">اتحصّل جزء: '+finMoney(o.part)+'</div>' : '')
         + '</td>';
     };
     const ccell = (r, w, extra) => {
       const o = r[w], st = 'text-align:center;' + (extra||'');
       if(!o.total) return '<td style="'+st+'"><span class="fin-cell-none">—</span></td>';
-      if(o.pend > 0) return '<td style="'+st+'"><button class="btn btn-gold btn-xs" onclick="openCollect('+JSON.stringify(r.name).replace(/"/g,'&quot;')+',\''+w+'\')">تم التحصيل</button></td>';
-      return '<td style="'+st+'"><span class="badge bg-green">'+finIcon('check',12)+' محصَّل</span>'
-        + (o.by ? '<div style="font-size:.66rem;color:var(--light);margin-top:2px;">'+finEsc(o.by)+' • '+finDateAr(o.date)+'</div>' : '') + '</td>';
+      const nm = JSON.stringify(r.name).replace(/"/g,'&quot;');
+      const hist = '<div><button class="btn btn-ghost btn-xs" style="margin-top:4px;" title="سجل التحصيل بالتواريخ" onclick="openColHist('+nm+',\''+w+'\')">📜 السجل</button></div>';
+      const last = o.by ? '<div style="font-size:.66rem;color:var(--light);margin-top:2px;">'+(o.pend > 0 ? 'آخر تحصيل: ' : '')+finEsc(o.by)+' • '+finDateAr(o.date)+'</div>' : '';
+      if(o.pend > 0) return '<td style="'+st+'"><button class="btn btn-gold btn-xs" onclick="openCollect('+nm+',\''+w+'\')">تحصيل</button>' + last + hist + '</td>';
+      return '<td style="'+st+'"><span class="badge bg-green">'+finIcon('check',12)+' محصَّل</span>' + last + hist + '</td>';
     };
 
     tb.innerHTML = rows.map((r,i) =>
@@ -4157,7 +4232,7 @@ async function loadFinClients(){
 
 /* يجمع كل الحركات المالية مرة واحدة (دفعة ٢٨: + الديون والسُّلف — دعم العملاء اتشال) */
 async function finFetchAll(){
-  const [don, spon, subs, ijz, exp, adv, dbt] = await Promise.all([
+  const [don, spon, subs, ijz, exp, adv, dbt, advp] = await Promise.all([
     selectAll(db.from('fin_donations').select('*').order('id')),
     selectAll(db.from('fin_sponsorships').select('*').order('id')),
     selectAll(db.from('fin_subscriptions').select('*').order('id')),
@@ -4165,12 +4240,13 @@ async function finFetchAll(){
     selectAll(db.from('fin_expenses').select('*').order('id')),
     selectAll(db.from('fin_advances').select('*').order('id')),
     selectAll(db.from('fin_debts').select('*').order('id')),
+    selectAll(db.from('fin_advance_payments').select('*').order('id')),   // (دفعة ٤٢) أجزاء رد السُّلف
   ]);
-  [don, spon, subs, ijz, exp, adv, dbt].forEach(x => { if(x.error) throw x.error; });
+  [don, spon, subs, ijz, exp, adv, dbt, advp].forEach(x => { if(x.error) throw x.error; });
   const live = a => (a.data||[]).filter(r => !r.reversed);   // القيد الأصلي الملغى يخرج، والقيد العكسي يفضل (بالسالب)
   return { don:live(don), spon:live(spon), subs:live(subs), ijz:live(ijz),
            exp:live(exp).filter(r => r.status !== 'pending'),
-           adv:(adv.data||[]), dbt:(dbt.data||[]) };
+           adv:(adv.data||[]), dbt:(dbt.data||[]), advp:(advp.data||[]) };
 }
 const finSum = a => a.reduce((x,r) => x + Number(r.amount||0), 0);
 function finRevDate(r){ return r.paid_date || r.date; }
@@ -4195,15 +4271,19 @@ function finTreasury(D, T){
   const dbt     = D.dbt.filter(r => inT(r, r.date));
   const dbtPaid = D.dbt.filter(r => r.repaid && r.repaid_date && inT(r, r.repaid_date));
   const adv     = D.adv.filter(r => inT(r, r.date));
-  const advBack = D.adv.filter(r => r.repaid && r.repaid_date && inT(r, r.repaid_date));
+  // (دفعة ٤٢) رد السُّلف = أجزاء بتواريخها • المحافظ: المحصَّل الجزئي بيدخل الخزنة والباقي بيفضل في المحفظة
+  const advBack = (D.advp||[]).filter(r => inT(r, r.date));
   const exp     = D.exp.filter(r => inT(r, r.date));
-  const advBackAmt = r => Number(r.repaid_amount != null ? r.repaid_amount : r.amount || 0);
+  const advBackAmt = r => Number(r.amount || 0);
+  const paidOf = {}; (D.advp||[]).forEach(r => { paidOf[r.advance_id] = (paidOf[r.advance_id]||0) + Number(r.amount||0); });
+  const advLeft = r => Math.max(0, Number(r.amount||0) - (paidOf[r.id]||0));
+  const collAmt = r => r.collected ? Number(r.amount||0) : Number(r.collected_amount||0);
 
   const o = { T, opening: finOpeningOf(T), rev, dbt, dbtPaid, adv, advBack, exp };
   o.revCash  = finSum(rev.filter(r => r.pay_method === 'cash'));
-  o.revColl  = finSum(rev.filter(r => r.pay_method !== 'cash' && r.collected));
-  o.dbtIn    = finSum(dbt.filter(r => cash(r.pay_method) || r.collected));
-  o.advBackC = advBack.filter(r => cash(r.repaid_pay_method)).reduce((a,r) => a + advBackAmt(r), 0);
+  o.revColl  = rev.filter(r => r.pay_method !== 'cash').reduce((a,r) => a + collAmt(r), 0);
+  o.dbtIn    = dbt.reduce((a,r) => a + (cash(r.pay_method) ? Number(r.amount||0) : collAmt(r)), 0);
+  o.advBackC = advBack.filter(r => cash(r.pay_method)).reduce((a,r) => a + advBackAmt(r), 0);
   o.expCash  = finSum(exp.filter(r => cash(r.pay_method)));
   o.advOut   = finSum(adv.filter(r => cash(r.pay_method)));
   o.dbtOut   = finSum(dbtPaid.filter(r => cash(r.repaid_pay_method)));
@@ -4212,17 +4292,17 @@ function finTreasury(D, T){
   // محافظ العملاء (فودافون كاش / انستاباي)
   const W = {};
   const touch = (nm, w) => { const k = finNorm(nm)+'|'+w; if(!W[k]) W[k] = { name:(nm||'').trim(), w, in:0, out:0 }; return W[k]; };
-  rev.concat(dbt).filter(r => !cash(r.pay_method) && !r.collected && r.receiver).forEach(r => { touch(r.receiver, r.pay_method).in += Number(r.amount||0); });
-  advBack.filter(r => !cash(r.repaid_pay_method) && r.repaid_wallet_owner).forEach(r => { touch(r.repaid_wallet_owner, r.repaid_pay_method).in += advBackAmt(r); });
+  rev.concat(dbt).filter(r => !cash(r.pay_method) && !r.collected && r.receiver).forEach(r => { touch(r.receiver, r.pay_method).in += Number(r.amount||0) - Number(r.collected_amount||0); });
+  advBack.filter(r => !cash(r.pay_method) && r.wallet_owner).forEach(r => { touch(r.wallet_owner, r.pay_method).in += advBackAmt(r); });
   exp.filter(r => !cash(r.pay_method) && r.wallet_owner).forEach(r => { touch(r.wallet_owner, r.pay_method).out += Number(r.amount||0); });
   adv.filter(r => !cash(r.pay_method) && r.wallet_owner).forEach(r => { touch(r.wallet_owner, r.pay_method).out += Number(r.amount||0); });
   dbtPaid.filter(r => !cash(r.repaid_pay_method) && r.repaid_wallet_owner).forEach(r => { touch(r.repaid_wallet_owner, r.repaid_pay_method).out += Number(r.amount||0); });
   o.wal = Object.values(W).map(x => Object.assign(x, { bal: x.in - x.out })).filter(x => x.in || x.out).sort((a,b) => b.bal - a.bal);
   o.walTot = o.wal.reduce((a,x) => a + x.bal, 0);
 
-  o.advOpen = adv.filter(r => !r.repaid);   // لنا (سُلف لسه ما اترّدتش)
-  o.dbtOpen = dbt.filter(r => !r.repaid);   // علينا (ديون لسه ما اتسدّدتش)
-  o.owe = finSum(o.advOpen); o.due = finSum(o.dbtOpen);
+  o.advOpen = adv.filter(r => advLeft(r) > 0);   // لنا (سُلف لسه ما اترّدتش كاملة — الباقي بس)
+  o.dbtOpen = dbt.filter(r => !r.repaid);         // علينا (ديون لسه ما اتسدّدتش)
+  o.owe = o.advOpen.reduce((a,r) => a + advLeft(r), 0); o.due = finSum(o.dbtOpen);
   return o;
 }
 
@@ -4458,6 +4538,7 @@ async function openCollect(name, wallet){
   document.getElementById('col2-info').innerHTML =
     '<div><strong>'+finEsc(r.name)+'</strong> — '+finEsc(FIN_WALLET_AR[wallet]||'')+' — معلّق: <strong>'+finMoney(r[wallet].pend)+'</strong></div>';
   document.getElementById('col2-by').value   = '';
+  document.getElementById('col2-amt').value  = '';
   document.getElementById('col2-date').value = finDateAr(finTodayISO());
   document.getElementById('col2-list').innerHTML = '<div style="padding:16px;text-align:center;color:var(--light);">جاري التحميل…</div>';
   openModal('modal-fin-collect2');
@@ -4467,11 +4548,13 @@ async function openCollect(name, wallet){
   for(const t of FIN_REV_TABLES.concat(['fin_debts'])){   // (دفعة ٢٨) + الديون — الدورة المختارة بس
     try{
       const { data } = await db.from(t).select('*').eq('receiver', r.name).eq('pay_method', wallet).eq('collected', false);
-      (data||[]).filter(x => !x.reversed && finInTerm(x)).forEach(x => items.push({
-        table:t, id:x.id, amount:Number(x.amount||0), label:LBL[t],
-        who: x.donor_name || x.sponsor_name || x.student_name || x.creditor_name || '—',
-        date: x.paid_date || x.date
-      }));
+      (data||[]).filter(x => !x.reversed && finInTerm(x)).forEach(x => {
+        const amount = Number(x.amount||0), done = Number(x.collected_amount||0);   // (دفعة ٤٢) اللي اتحصّل منه قبل كده
+        if(amount - done <= 0) return;
+        items.push({ table:t, id:x.id, amount, done, rem:amount - done, label:LBL[t],
+          who: x.donor_name || x.sponsor_name || x.student_name || x.creditor_name || '—',
+          date: x.paid_date || x.date });
+      });
     }catch(e){ console.warn(t, e); }
   }
   items.sort((a,b) => String(a.date).localeCompare(String(b.date)));
@@ -4481,37 +4564,85 @@ async function openCollect(name, wallet){
     '<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer;">'
     + '<input type="checkbox" class="col2-c" data-i="'+i+'" checked onchange="col2Sum()" style="width:16px;height:16px;">'
     + '<div style="flex:1;min-width:0;"><div style="font-size:.82rem;font-weight:700;color:var(--forest);">'+finEsc(x.who)+'</div>'
-    +   '<div style="font-size:.68rem;color:var(--light);">'+finEsc(x.label)+' • '+finDateAr(x.date)+'</div></div>'
-    + '<div class="fin-cell-amt" style="font-size:.85rem;">'+finMoney(x.amount)+'</div></label>'
+    +   '<div style="font-size:.68rem;color:var(--light);">'+finEsc(x.label)+' • '+finDateAr(x.date)+'</div>'
+    +   (x.done > 0 ? '<div style="font-size:.66rem;color:var(--gold);font-weight:700;">اتحصّل منه '+finMoney(x.done)+' من '+finMoney(x.amount)+'</div>' : '')+'</div>'
+    + '<div class="fin-cell-amt" style="font-size:.85rem;">'+finMoney(x.rem)+'</div></label>'
   ).join('');
   col2Sum();
 }
 
 function col2All(v){ document.querySelectorAll('.col2-c').forEach(c => c.checked = v); col2Sum(); }
 function col2Sel(){ return [...document.querySelectorAll('.col2-c')].filter(c => c.checked).map(c => COL2.items[+c.dataset.i]); }
-function col2Sum(){ document.getElementById('col2-sum').textContent = finMoney(col2Sel().reduce((a,x)=>a+x.amount,0)); }
+function col2Sum(){
+  const t = col2Sel().reduce((a,x)=>a+x.rem,0);
+  document.getElementById('col2-sum').textContent = finMoney(t);
+  const a = document.getElementById('col2-amt'); if(a) a.value = t > 0 ? t : '';
+  col2AmtHint();
+}
+function col2AmtHint(){
+  const el = document.getElementById('col2-amt-hint'); if(!el) return;
+  const t = col2Sel().reduce((a,x)=>a+x.rem,0), v = parseFloat((document.getElementById('col2-amt')||{}).value);
+  if(!(v > 0)){ el.textContent = 'لو اتحصّل جزء بس اكتب المبلغ — الباقي بيفضل معلّق، وكل تحصيل بيتسجّل بتاريخه'; el.style.color = 'var(--mid)'; return; }
+  if(v > t + 1e-9){ el.textContent = '⚠️ أكبر من المحدَّد (' + finMoney(t) + ')'; el.style.color = 'var(--red)'; return; }
+  el.textContent = v < t ? 'تحصيل جزئي — هيفضل معلّق ' + finMoney(t - v) + ' (بيتوزّع على البنود من الأقدم)' : '✔ تحصيل كامل للبنود المحدَّدة';
+  el.style.color = v < t ? 'var(--gold)' : 'var(--emerald)';
+}
 
 async function confirmCollect2(btn){
   const who = (document.getElementById('col2-by').value||'').trim();
   if(!who){ showToast('⚠️ اكتب اسم مستلم مبلغ التحصيل'); return; }
   const sel = col2Sel();
   if(!sel.length){ showToast('⚠️ اختر بنداً واحداً على الأقل'); return; }
+  const tot = sel.reduce((a,x)=>a+x.rem,0), amt = parseFloat(document.getElementById('col2-amt').value);
+  if(!(amt > 0)){ showToast('⚠️ اكتب المبلغ اللي اتحصّل'); return; }
+  if(amt > tot + 1e-9){ showToast('⚠️ المبلغ أكبر من المحدَّد (' + finMoney(tot) + ')'); return; }
   finBusy(btn, true);
-  const patch = { collected:true, collected_by:who, collected_date:finTodayISO() };
   try{
-    const byT = {};
-    sel.forEach(x => (byT[x.table] = byT[x.table] || []).push(x.id));
-    for(const t of Object.keys(byT)){
-      const { error } = await db.from(t).update(patch).in('id', byT[t]);
-      if(error) throw error;
-      const { data } = await db.from(t).select('id').in('id', byT[t]).eq('collected', false);
-      if((data||[]).length){ showToast('⚠️ لم يكتمل التحصيل — باقي '+finAr(data.length)+' سجل (صلاحيات RLS)'); finBusy(btn,false); loadFinClients(); return; }
-    }
-    showToast('✅ تم تحصيل '+finAr(sel.length)+' بند — ظهرت بالشكل الفعلي في الواردات');
+    const { data, error } = await db.rpc('fin_collect', {
+      p_client: COL2.client, p_wallet: COL2.wallet, p_amount: amt,
+      p_items: sel.map(x => ({ t:x.table, id:x.id })), p_by: who, p_notes: null
+    });
+    if(error) throw error;
+    if(!data || !data.ok) throw new Error('ما اتسجّلش');
+    showToast(amt < tot - 1e-9 ? '✅ اتسجّل تحصيل ' + finMoney(amt) + ' بتاريخ النهارده — فاضل معلّق ' + finMoney(tot - amt)
+                               : '✅ تم تحصيل ' + finAr(sel.length) + ' بند — ظهرت بالشكل الفعلي في الواردات');
     closeModal('modal-fin-collect2');
     loadFinClients();
-  }catch(e){ showToast('❌ تعذّر التأكيد: '+(e.message||e.code||'')); }
+  }catch(e){ showToast('❌ تعذّر التأكيد: ' + String(e.message||e.code||'').replace(/^.*?ERROR:\s*/,'')); }
   finBusy(btn, false);
+}
+
+/* (دفعة ٤٢) سجل التحصيل من محفظة عميل — fin_collections + التحصيلات القديمة (قبل التحصيل الجزئي) متجمّعة بالتاريخ والمستلم */
+async function openColHist(name, wallet){
+  document.getElementById('colh-info').innerHTML = '<strong>'+finEsc(name)+'</strong> — '+finEsc(FIN_WALLET_AR[wallet]||'');
+  const box = document.getElementById('colh-list');
+  box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--light);">جاري التحميل…</div>';
+  openModal('modal-fin-colhist');
+  try{
+    const { data:L, error } = await selectAll(db.from('fin_collections').select('*').eq('client_name', name).eq('wallet', wallet)
+      .order('date',{ascending:false}).order('created_at',{ascending:false}).order('id'));
+    if(error) throw error;
+    const rows = (L||[]).map(c => ({ date:c.date, amount:Number(c.amount||0), by:c.collected_by, notes:c.notes,
+      n:(Array.isArray(c.items)?c.items:[]).length, part:(Array.isArray(c.items)?c.items:[]).some(x => !x.full) }));
+    const G = {};
+    for(const t of FIN_REV_TABLES.concat(['fin_debts'])){
+      const { data, error:e2 } = await db.from(t).select('*').eq('receiver', name).eq('pay_method', wallet).eq('collected', true);
+      if(e2) throw e2;
+      (data||[]).filter(x => !x.reversal_of && Number(x.amount||0) > 0 && !Number(x.collected_amount||0)).forEach(x => {
+        const k = (x.collected_date||'') + '|' + (x.collected_by||'');
+        if(!G[k]) G[k] = { date:x.collected_date, amount:0, by:x.collected_by, n:0, legacy:true };
+        G[k].amount += Number(x.amount||0); G[k].n++;
+      });
+    }
+    const all = rows.concat(Object.values(G)).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
+    if(!all.length){ box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--light);">لسه مفيش تحصيل من المحفظة دي</div>'; return; }
+    const tot = all.reduce((a,x) => a + x.amount, 0);
+    box.innerHTML = '<table class="tbl" style="font-size:.78rem;"><thead><tr><th>التاريخ</th><th>المبلغ</th><th>المستلم</th><th>البنود</th><th>ملاحظات</th></tr></thead><tbody>'
+      + all.map(x => '<tr><td>'+finDateAr(x.date)+'</td><td class="fin-cell-amt">'+finMoney(x.amount)+'</td><td>'+finEsc(x.by||'—')+'</td>'
+        + '<td style="font-size:.7rem;color:var(--light);">'+finAr(x.n)+' بند'+(x.part ? ' • فيه جزئي' : '')+(x.legacy ? ' • تحصيل كامل (قديم)' : '')+'</td>'
+        + '<td style="font-size:.7rem;color:var(--light);">'+finEsc(x.notes||'—')+'</td></tr>').join('')
+      + '</tbody><tfoot><tr><td style="font-weight:800;">الإجمالي</td><td class="fin-cell-amt" style="font-weight:800;">'+finMoney(tot)+'</td><td colspan="3"></td></tr></tfoot></table>';
+  }catch(e){ box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--red);">تعذّر التحميل: '+finEsc(e.message||e.code||'')+'</div>'; }
 }
 
 
@@ -4805,7 +4936,7 @@ async function buildFinReport(btn){
       return !!t && t.id === T.id;
     };
     const D = { don:ALL.don.filter(r=>inT(r)), spon:ALL.spon.filter(r=>inT(r)), subs:ALL.subs.filter(r=>inT(r)), ijz:ALL.ijz.filter(r=>inT(r)),
-                exp:ALL.exp.filter(r=>inT(r,r.date)), adv:ALL.adv, dbt:ALL.dbt };
+                exp:ALL.exp.filter(r=>inT(r,r.date)), adv:ALL.adv, dbt:ALL.dbt, advp:ALL.advp };
 
     // ── الفترة السابقة بنفس الطول (للمقارنة بس) ──
     const days = Math.round((new Date(to+'T00:00:00') - new Date(from+'T00:00:00'))/86400000) + 1;
@@ -4832,8 +4963,8 @@ async function buildFinReport(btn){
 
     // ── السُّلف والديون خلال الفترة ──
     const advNew  = D.adv.filter(r => inR(r.date,from,to));
-    const advRet  = D.adv.filter(r => r.repaid && inR(r.repaid_date,from,to));
-    const advRetV = advRet.reduce((a,r)=>a+Number(r.repaid_amount!=null?r.repaid_amount:r.amount||0),0);
+    const advRet  = (D.advp||[]).filter(r => inR(r.date,from,to));   // (دفعة ٤٢) أجزاء الرد بتواريخها
+    const advRetV = advRet.reduce((a,r)=>a+Number(r.amount||0),0);
     const dbtPaid = D.dbt.filter(r => r.repaid && inR(r.repaid_date,from,to));
 
     // ── وسائل الدفع (واردات + ديون) ──
@@ -4842,7 +4973,7 @@ async function buildFinReport(btn){
     const PAY = ['cash','vodafone_cash','instapay'].map(k => {
       const g = allRev.filter(r => r.pay_method===k);
       const p = g.filter(r => k!=='cash' && !r.collected);
-      return { name:FIN_PAY_AR[k], cnt:g.length, val:finSum(g), pend:finSum(p) };
+      return { name:FIN_PAY_AR[k], cnt:g.length, val:finSum(g), pend:p.reduce((a,r)=>a+Number(r.amount||0)-Number(r.collected_amount||0),0) };
     });
     const payPend = PAY.reduce((a,r)=>a+r.pend,0);
 
@@ -4940,7 +5071,7 @@ async function buildFinReport(btn){
     + '<div class="rep-sec">رابعاً: السُّلف والديون خلال الفترة</div>'
     + '<table class="rep-tbl"><thead><tr><th>البيان</th><th style="width:80px;">العدد</th><th style="width:180px;">المبلغ</th></tr></thead><tbody>'
     +   '<tr><td style="font-weight:700;color:var(--forest);">سُلف اتصرفت (خرجت من الخزنة)</td><td class="rep-num">'+finAr(advNew.length)+'</td><td class="rep-num" style="color:var(--gold);">'+finMoney(finSum(advNew))+'</td></tr>'
-    +   '<tr><td style="font-weight:700;color:var(--forest);">سُلف اترّدت (رجعت الخزنة)</td><td class="rep-num">'+finAr(advRet.length)+'</td><td class="rep-num" style="color:var(--emerald);">'+finMoney(advRetV)+'</td></tr>'
+    +   '<tr><td style="font-weight:700;color:var(--forest);">سُلف اترّدت — أجزاء الرد (رجعت الخزنة)</td><td class="rep-num">'+finAr(advRet.length)+'</td><td class="rep-num" style="color:var(--emerald);">'+finMoney(advRetV)+'</td></tr>'
     +   '<tr><td style="font-weight:700;color:var(--forest);">ديون اتسدّدت (خرجت من الخزنة)</td><td class="rep-num">'+finAr(dbtPaid.length)+'</td><td class="rep-num" style="color:var(--red);">'+finMoney(finSum(dbtPaid))+'</td></tr>'
     + '</tbody></table>'
 
