@@ -4653,10 +4653,39 @@ function buildStudentRow(s, i, key, d, color, safeId, sid) {
     <td style="${c}" data-f="dob">—</td>
     <td style="${c}" data-f="pts">—</td>
     <td style="${c}" data-f="lvl">—</td>
+    <td style="${c}" data-f="plan">—</td>
     <td style="${c}white-space:nowrap;"><button class="btn btn-outline btn-xs" title="تعديل بيانات الطالب" onclick="event.stopPropagation();_ctxSid='${sid||''}';ctxEditStudent()">✏️ تعديل</button></td>
   </tr>`;
 }
 let _ctxSid = '';
+// ══ (دفعة ٤٣) 🎯 خطة الطالب في الجدول الطلابي — من students_sheet (plan_*) • الفترة الحالية لشعبة الطالب ══
+function splAr(n){ return String(n==null?'':n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+function splD(d){ if(!d) return ''; const p=String(d).slice(0,10).split('-'); return p.length===3?splAr((+p[2])+'/'+(+p[1])):''; }
+function splTitle(r){
+  if(!r||r.plan_pno==null) return 'مفيش فترة شغالة النهارده (مفيش دورة)';
+  const per='الفترة '+splAr(r.plan_pno)+' ('+splD(r.plan_from)+' ← '+splD(r.plan_to)+')';
+  if(!r.plan_has) return 'مفيش خطة لـ'+per+' — المعلم يعملها من «🎯 خطة الطالب»';
+  return 'خطة '+per+' • '+splAr(r.plan_targets||0)+' حلقة ليها هدف'+(r.plan_by?' • آخر تعديل: '+r.plan_by:'');
+}
+function splCell(r){
+  if(!r||r.plan_pno==null) return '<span style="color:var(--light,#8ea598);">—</span>';
+  const st=r.plan_has?'background:var(--pale,#e8f5ee);color:var(--emerald,#1e5c36);':'background:var(--red-pale,#fdf0ef);color:var(--red,#c0392b);';
+  return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap;'+st+'">'+(r.plan_has?'✅ متعملة':'❌ مش متعملة')+'</span>';
+}
+function stuPlanPaint(tr, r){
+  const td=tr.querySelector('[data-f="plan"]'); if(!td) return;
+  td.innerHTML=splCell(r); td.title=splTitle(r);
+  td.dataset.plan=(!r||r.plan_pno==null)?'':(r.plan_has?'1':'0');
+}
+function stuPlanSums(trs){
+  const cards=new Map();
+  trs.forEach(tr=>{ const card=tr.closest('.card'); if(!card) return; const td=tr.querySelector('[data-f="plan"]'); const v=td&&td.dataset.plan; if(!v) return;
+    const o=cards.get(card)||{y:0,n:0}; if(v==='1') o.y++; else o.n++; cards.set(card,o); });
+  cards.forEach((o,card)=>{ const el=card.querySelector('.stu-plan-sum'); if(!el) return;
+    el.textContent='🎯 الخطة: '+splAr(o.y)+'/'+splAr(o.y+o.n);
+    el.title=o.n?(splAr(o.n)+' لسه ماتعملهمش خطة الفترة الحالية'):'كل الطلاب ليهم خطة الفترة الحالية';
+    el.style.background=o.n?'rgba(192,57,43,.6)':'rgba(255,255,255,.2)'; el.style.display=''; });
+}
 // يملا الجدول الطلابي من القاعدة (students_sheet) — مصدر واحد لكل اللوحات
 async function stuSheetFill(root){
   root = root || document;
@@ -4681,7 +4710,9 @@ async function stuSheetFill(root){
     set('lvl', r.tajweed_level || r.level);
     const lv = tr.querySelector('[data-f="lvl"]');
     if (lv) lv.title = r.tajweed_level_no ? (STU_TJ_TOPIC[r.tajweed_level_no-1]||'') + ' — آخر مستوى حدّده المعلم في ملف الطالب' : (r.level ? 'مستوى مكتوب يدوي' : '');
+    stuPlanPaint(tr, r);   // (دفعة ٤٣) 🎯 خطة الطالب
   });
+  stuPlanSums(trs);
 }
 const STU_TJ_TOPIC=['مخرج الأحرف اللثوية ومخرج الجيم','التفخيم والترقيق','الهمس والقلقلة والشدة في الجيم وإتمام الحركات','الإدغام (المثلين والمتقاربين والمتجانسين) • الضاد • اللام الشمسية والقمرية','أحكام النون الساكنة والتنوين','أحكام الميم الساكنة • النون والميم المشددتين','المدود'];   // (دفعة ٢٤) المستويات الجديدة
 // (دفعة ١٥) الجدول الطلابي بيتحدّث من القاعدة كل دقيقة + لما ترجع للصفحة
@@ -4740,6 +4771,7 @@ function buildCircleCard(teacher, students, color, isFemale, ids) {
         <div style="font-weight:700;font-size:.95rem;">${icon} ${prefix} ${teacher}</div>
         <div style="display:flex;gap:8px;align-items:center;">
           <span style="background:rgba(255,255,255,.2);padding:2px 12px;border-radius:10px;font-size:.75rem;">${students.length} طالب</span>
+          <span class="stu-plan-sum" style="display:none;background:rgba(255,255,255,.2);padding:2px 12px;border-radius:10px;font-size:.75rem;"></span>
         </div>
       </div>
       <div style="overflow-x:auto;">
@@ -4755,6 +4787,7 @@ function buildCircleCard(teacher, students, color, isFemale, ids) {
               <th style="padding:8px 6px;text-align:center;white-space:nowrap;">تاريخ الميلاد</th>
               <th style="padding:8px 6px;text-align:center;white-space:nowrap;">النقاط</th>
               <th style="padding:8px 6px;text-align:center;white-space:nowrap;" title="تلقائي من تقييم التجويد في ملف الطالب">مستوى التجويد</th>
+              <th style="padding:8px 6px;text-align:center;white-space:nowrap;" title="خطة الطالب للفترة الحالية (من الاختبار الشهري للي بعده) — المعلم بيعملها من «🎯 خطة الطالب»">🎯 الخطة</th>
               <th style="padding:8px 6px;"></th>
             </tr>
           </thead>
@@ -11342,7 +11375,7 @@ function renderMessages() {
           ${urgentBadge}
           <span class="msg-row-subject">${esc(m.subject||'')}</span>
         </div>
-        <div class="msg-row-preview">${m.body.replace(/<[^>]+>/g,'').substring(0,90)}${m.body.length>90?'...':''}</div>
+        <div class="msg-row-preview">${esc(String(m.body||'').replace(/<[^>]+>/g,'').substring(0,90))}${String(m.body||'').length>90?'...':''}</div>
       </div>
       <div class="msg-row-meta">
         <span class="msg-row-time">${timeDisp}</span>

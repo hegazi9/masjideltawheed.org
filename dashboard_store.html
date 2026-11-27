@@ -484,7 +484,8 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
         <div class="card">
           <div class="card-head"><div class="card-title">🔑 تغيير كلمة المرور</div></div>
           <div class="card-body">
-            <div class="fg"><label>كلمة المرور الجديدة (٦ على الأقل)</label><input class="inp" id="np1" type="password" autocomplete="new-password"></div>
+            <div class="fg"><label>كلمة المرور الحالية</label><input class="inp" id="np0" type="password" autocomplete="current-password"></div>
+            <div class="fg"><label>كلمة المرور الجديدة (٨ على الأقل)</label><input class="inp" id="np1" type="password" autocomplete="new-password"></div>
             <div class="fg"><label>تأكيد كلمة المرور</label><input class="inp" id="np2" type="password" autocomplete="new-password"></div>
             <button class="btn btn-primary" id="np-btn" onclick="changeMyPassword()">💾 حفظ</button>
           </div>
@@ -1224,13 +1225,21 @@ function setRender(){
     +'<div class="fg"><label>الشعب</label><div class="br-checks">'+(SM.branches.length?SM.branches.map(b=>'<span class="chip"><span class="dt" style="background:'+brColor(b.name)+';"></span>'+esc(b.name)+'</span>').join(''):'—')+'</div></div>'
     +'<div style="font-size:.74rem;color:var(--light);line-height:1.8;">الدخول من صفحة الدخول ← «الموظفون». لو نسيت كلمة المرور: المدير بيعمل واحدة جديدة من لوحته ← «الموظفون» ← 🔑.</div>';
 }
-async function changeMyPassword(){
-  const a=$('np1').value, b=$('np2').value;
-  if(a.length<6){ showToast('كلمة المرور لازم ٦ على الأقل'); return; }
+async function changeMyPassword(){   // (دفعة ٤٣) الحالية مطلوبة
+  const cur=$('np0').value, a=$('np1').value, b=$('np2').value;
+  if(!cur){ showToast('اكتب كلمة المرور الحالية'); return; }
+  if(a.length<8){ showToast('كلمة المرور الجديدة لازم ٨ على الأقل'); return; }
   if(a!==b){ showToast('كلمتين المرور مش متطابقين'); return; }
+  if(a===cur){ showToast('الجديدة زي الحالية — اكتب كلمة مختلفة'); return; }
   const btn=$('np-btn'); btn.disabled=true;
-  try{ const {error}=await db.auth.updateUser({password:a}); if(error) throw error; showToast('✅ كلمة المرور اتغيّرت'); $('np1').value=''; $('np2').value=''; }
-  catch(e){ console.warn(e); showToast('⚠️ ما اتغيّرتش — جرّب تاني'); }
+  try{
+    const { data:{ session } }=await db.auth.getSession();
+    if(!session) throw new Error('الجلسة انتهت — اعمل خروج ودخول تاني');
+    const { error:e1 }=await db.auth.signInWithPassword({ email:session.user.email, password:cur });
+    if(e1) throw new Error('كلمة المرور الحالية غلط');
+    const { error }=await db.auth.updateUser({ password:a }); if(error) throw error;
+    showToast('✅ كلمة المرور اتغيّرت'); $('np0').value=''; $('np1').value=''; $('np2').value='';
+  }catch(e){ console.warn(e); const m=String((e&&e.message)||''); showToast('⚠️ '+(/fetch|network/i.test(m)?'الشبكة مقطوعة':(/[\u0600-\u06FF]/.test(m)?m:'ما اتغيّرتش — جرّب تاني'))); }
   finally{ btn.disabled=false; }
 }
 

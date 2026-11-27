@@ -961,6 +961,7 @@ html,body{height:100%;font-family:'Tajawal',sans-serif;background:var(--bg);colo
         <thead><tr>
           <th style="text-align:center;width:42px;">م</th>
           <th>اسم الطالب</th>
+          <th style="text-align:center;" title="خطة الطالب للفترة اللي فيها تاريخ الحلقة — اضغط تعمل/تعدّل">🎯 الخطة</th>
           <th style="text-align:center;">الحضور</th>
           <th style="text-align:center;">مستوى الحفظ</th>
           <th style="text-align:center;" id="th-revlvl">مستوى المراجعة</th>
@@ -2316,7 +2317,35 @@ async function renderStudentPlans(){
         +'<td><button class="btn '+(pl?'btn-outline':'btn-primary')+' btn-xs" onclick="spOpen('+arg+',TERMS.find(x=>x.id===\''+t.id+'\'),'+P.no+')">'+(pl?'✏️ الخطة':'➕ عمل خطة')+'</button></td></tr>'; }).join('')
     +'</tbody></table></div>';
 }
+// ══ (دفعة ٤٣) 🎯 خطة الطالب في جدول الطلاب — الفترة اللي فيها تاريخ الحلقة (نفس صفحة «خطة الطالب») ══
+let SPM_CACHE={key:'', at:0, has:null};
+async function spmPaint(c){
+  if(!c) return;
+  const all=studentsOf(c).filter(s=>!s._static&&!s._guest);
+  const t=spTeacherTerm();
+  const P=(t&&!termIsLegacy(t))?spPeriodOf(spPeriods(t,c.branch),D()):null;
+  const dash='<span style="color:var(--light);font-size:.72rem;">—</span>';
+  if(!P||!all.length){ all.forEach(s=>{ const el=document.getElementById('spm-'+s.id); if(el) el.innerHTML=dash; }); return; }
+  const key=t.id+'|'+P.no+'|'+c.id+'|'+all.length;
+  let has=(SPM_CACHE.key===key && Date.now()-SPM_CACHE.at<60000)?SPM_CACHE.has:null;
+  if(!has){
+    try{
+      const plans=(await spLoadPlans(all.map(s=>s.id))).filter(p=>p.term_id===t.id&&p.period_no===P.no);
+      has=new Set(plans.map(p=>String(p.student_id))); SPM_CACHE={key, at:Date.now(), has};
+    }catch(e){ console.warn('[spm]',e); all.forEach(s=>{ const el=document.getElementById('spm-'+s.id); if(el) el.innerHTML='<span style="color:var(--red);font-size:.7rem;" title="الخطط ما اتحمّلتش">⚠️</span>'; }); return; }
+  }
+  const per=spAr(P.no)+' ('+spFmt(P.from)+' ← '+spFmt(P.to)+')';
+  all.forEach(s=>{ const el=document.getElementById('spm-'+s.id); if(!el) return;
+    const ok=has.has(String(s.id));
+    const arg=JSON.stringify({id:s.id,name:cleanName(s.name),branch:cleanName(c.branch)}).replace(/"/g,'&quot;');
+    el.innerHTML='<button class="btn btn-xs '+(ok?'btn-ghost':'btn-outline')+'" style="white-space:nowrap;'+(ok?'color:var(--emerald);':'color:var(--red);border-color:var(--red);')+'"'
+      +' title="'+(ok?'خطة الفترة '+per+' — اضغط للتعديل':'مفيش خطة للفترة '+per+' — اضغط عشان تعملها')+'"'
+      +' onclick="spOpen('+arg+',TERMS.find(x=>x.id===\''+t.id+'\'),'+P.no+')">'+(ok?'✅ متعملة':'➕ اعمل خطة')+'</button>';
+  });
+}
 function spOnSaved(sid){
+  SPM_CACHE.key='';   // (دفعة ٤٣)
+  if(document.getElementById('spm-'+sid)) spmPaint(activeCircle());
   if(SPT_QUEUE){ const q=SPT_QUEUE.list.find(x=>String(x.id)===String(sid)); if(q) q.has=true; }
   const pg=document.getElementById('page-splans'); if(pg&&pg.classList.contains('active')) renderStudentPlans();
   const pd=document.getElementById('page-dashboard'); if(pd&&pd.classList.contains('active')) spDashBanner();
@@ -3896,7 +3925,7 @@ function renderStudents(){
   const c=activeCircle(); document.getElementById('st-circle-name').textContent=c?c.name+' — '+c.branch:'—';
   reflectReportDay();
   const tb=document.getElementById('students-body');
-  if(!c){ tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--light);padding:36px;">🔒 لا توجد حلقة اليوم — تظهر طلاب الحلقة في مواعيدها المحددة فقط</td></tr>'; return; }
+  if(!c){ tb.innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--light);padding:36px;">🔒 لا توجد حلقة اليوم — تظهر طلاب الحلقة في مواعيدها المحددة فقط</td></tr>'; return; }
   const q=(document.getElementById('st-search')?.value||'').trim();
   let list=studentsOf(c); if(q) list=list.filter(s=>s.name.includes(q));
   // ── وضع الاختبار (الجمعة للأبطال/الرواد • السبت 15أغسطس و12سبتمبر للبنات) ──
@@ -3911,7 +3940,7 @@ function renderStudents(){
   const thRL=document.getElementById('th-revlvl'); if(thRL) thRL.style.display=NR?'none':'';
   const thM=document.getElementById('th-memplan'); if(thM) thM.style.display=showPlan?'':'none';
   const thR=document.getElementById('th-revplan'); if(thR) thR.style.display=(showPlan&&!NR)?'':'none';
-  if(!list.length){ tb.innerHTML='<tr><td colspan="'+(showPlan?10:8)+'" style="text-align:center;color:var(--light);padding:30px;">لا يوجد طلاب في هذه الحلقة</td></tr>'; return; }
+  if(!list.length){ tb.innerHTML='<tr><td colspan="'+(showPlan?11:9)+'" style="text-align:center;color:var(--light);padding:30px;">لا يوجد طلاب في هذه الحلقة</td></tr>'; return; }
   tb.innerHTML=list.map((s,i)=>{
     if(!REC_STATE[s.id]) REC_STATE[s.id]={};
     const g=!!s._guest;
@@ -3921,6 +3950,7 @@ function renderStudents(){
     return `<tr id="rrow-${s.id}" style="${rowStyle}">
       <td style="text-align:center;color:var(--light);font-size:.78rem;">${i+1}</td>
       <td><div style="display:flex;align-items:center;gap:9px;"><div class="avatar" style="${avColor}">${s.name[0]}</div><strong>${s.name}</strong>${nameTag}</div></td>
+      <td style="text-align:center;" id="spm-${s.id}"><span style="color:var(--light);font-size:.72rem;">${g?'—':'…'}</span></td>
       <td style="text-align:center;">
         <div style="display:inline-flex;gap:4px;" id="att-${s.id}">
           <button class="btn btn-xs btn-outline" data-v="present" onclick="setAtt('${s.id}','present')">حاضر</button>
@@ -3945,6 +3975,7 @@ function renderStudents(){
   loadTodayRecitation(list);
   tPtsRefresh(); tPtsAuto();
   xlPaintRows();   // (دفعة ٤٢) «لم يختبر»
+  spmPaint(c);     // (دفعة ٤٣) 🎯 خطة الطالب
 }
 // ══ ⭐ نقاط الطالب: الرصيد (بيتحدّث تلقائي) + آخر الحركات — (دفعة ٢٤) الإضافة والحذف للمشرف والمدير بس ══
 function tPtsCell(s){
@@ -6073,7 +6104,7 @@ function renderMessages() {
           ${urgentBadge}
           <span class="msg-row-subject">${esc(m.subject||'')}</span>
         </div>
-        <div class="msg-row-preview">${m.body.replace(/<[^>]+>/g,'').substring(0,90)}${m.body.length>90?'...':''}</div>
+        <div class="msg-row-preview">${esc(String(m.body||'').replace(/<[^>]+>/g,'').substring(0,90))}${String(m.body||'').length>90?'...':''}</div>
       </div>
       <div class="msg-row-meta">
         <span class="msg-row-time">${timeDisp}</span>

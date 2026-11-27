@@ -239,16 +239,17 @@ button{cursor:pointer;}
     <div id="page-students" class="page">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">👨‍🎓 الطلاب والطالبات <span class="badge bg-gray" id="st-count">—</span></div>
+          <div class="card-title">👨‍🎓 الطلاب والطالبات <span class="badge bg-gray" id="st-count">—</span> <span class="badge bg-green" id="st-plan-sum" style="display:none;"></span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <select class="inp" id="st-branch" style="width:auto;" onchange="stFillCircles();renderStudents()"></select>
             <select class="inp" id="st-circle" style="width:auto;max-width:220px;" onchange="renderStudents()"></select>
             <input class="inp" id="st-q" style="width:190px;" placeholder="🔍 بحث بالاسم" oninput="renderStudents()">
+            <select class="inp" id="st-plan" style="width:auto;" onchange="renderStudents()" title="خطة الطالب للفترة الحالية"><option value="">🎯 الخطة: الكل</option><option value="no">❌ مالهمش خطة</option><option value="yes">✅ ليهم خطة</option></select>
             <label style="font-size:.76rem;color:var(--mid);display:flex;gap:5px;align-items:center;"><input type="checkbox" id="st-inactive" onchange="renderStudents()"> الموقوفين</label>
           </div>
         </div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>الاسم</th><th>الشعبة</th><th>الحلقة / المعلم</th><th>العمر</th><th>هاتف الأب</th><th>هاتف الأم</th><th title="آخر مستوى تجويد حدّده المعلم في ملف الطالب">مستوى التجويد</th><th>النقاط</th><th></th></tr></thead>
-          <tbody id="st-body"><tr><td colspan="10"><div class="empty" style="padding:24px;"><span class="empty-icon">⏳</span>جاري التحميل…</div></td></tr></tbody></table></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>الاسم</th><th>الشعبة</th><th>الحلقة / المعلم</th><th>العمر</th><th>هاتف الأب</th><th>هاتف الأم</th><th title="آخر مستوى تجويد حدّده المعلم في ملف الطالب">مستوى التجويد</th><th title="خطة الطالب للفترة الحالية (من الاختبار الشهري للي بعده)">🎯 الخطة</th><th>النقاط</th><th></th></tr></thead>
+          <tbody id="st-body"><tr><td colspan="11"><div class="empty" style="padding:24px;"><span class="empty-icon">⏳</span>جاري التحميل…</div></td></tr></tbody></table></div>
       </div>
     </div>
 
@@ -291,7 +292,8 @@ button{cursor:pointer;}
       <div class="card" style="max-width:520px;">
         <div class="card-head"><div class="card-title">🔑 تغيير كلمة المرور</div></div>
         <div class="card-body">
-          <div class="fg"><label>كلمة المرور الجديدة (٦ على الأقل)</label><input class="inp" id="np1" type="password" autocomplete="new-password"></div>
+          <div class="fg"><label>كلمة المرور الحالية</label><input class="inp" id="np0" type="password" autocomplete="current-password"></div>
+          <div class="fg"><label>كلمة المرور الجديدة (٨ على الأقل)</label><input class="inp" id="np1" type="password" autocomplete="new-password"></div>
           <div class="fg"><label>تأكيد كلمة المرور</label><input class="inp" id="np2" type="password" autocomplete="new-password"></div>
           <button class="btn btn-primary" id="np-btn" onclick="changeMyPassword()">💾 حفظ</button>
           <div style="font-size:.74rem;color:var(--light);margin-top:10px;">اسم الدخول: <b id="set-login" dir="ltr">—</b></div>
@@ -624,9 +626,16 @@ function stFillCircles(){
 function stGoBranch(b){ navPage('students'); $('st-branch').value=b; stFillCircles(); renderStudents(); }
 function renderStudents(){
   const body=$('st-body');
-  if(!BASE_OK){ body.innerHTML='<tr><td colspan="10"><div class="empty" style="padding:24px;color:var(--red);"><span class="empty-icon">⚠️</span>البيانات ما اتحمّلتش — اعمل تحديث</div></td></tr>'; return; }
+  if(!BASE_OK){ body.innerHTML='<tr><td colspan="11"><div class="empty" style="padding:24px;color:var(--red);"><span class="empty-icon">⚠️</span>البيانات ما اتحمّلتش — اعمل تحديث</div></td></tr>'; return; }
   const b=$('st-branch').value, c=$('st-circle').value, q=arNorm($('st-q').value), inact=$('st-inactive').checked;
-  const list=STU.filter(s=>(inact?s.is_active===false:s.is_active!==false)&&(!b||s.bName===b)&&(!c||s.circle_id===c)&&(!q||arNorm(s.name).includes(q)));
+  let list=STU.filter(s=>(inact?s.is_active===false:s.is_active!==false)&&(!b||s.bName===b)&&(!c||s.circle_id===c)&&(!q||arNorm(s.name).includes(q)));
+  // (دفعة ٤٣) فلتر خطة الطالب — محتاج بيانات students_sheet الأول
+  const pf=($('st-plan')||{}).value||'';
+  if(pf){
+    const miss=list.filter(s=>!ST_SHEET[s.id]).map(s=>s.id), sig=miss.join(',');
+    if(miss.length && ST_PLAN_TRY!==sig){ ST_PLAN_TRY=sig; body.innerHTML='<tr><td colspan="11"><div class="empty" style="padding:24px;"><span class="empty-icon">⏳</span>جاري التحميل…</div></td></tr>'; stSheetFill(miss,false).then(renderStudents); return; }
+    list=list.filter(s=>{ const r=ST_SHEET[s.id]; if(!r||r.plan_pno==null) return false; return pf==='yes'?!!r.plan_has:!r.plan_has; });
+  }
   $('st-count').textContent=ar(list.length);
   const cc='font-size:.78rem;text-align:center;white-space:nowrap;';
   body.innerHTML=list.length? list.map((s,i)=>`<tr data-sid="${esc(s.id)}">
@@ -638,14 +647,29 @@ function renderStudents(){
       <td style="${cc}direction:ltr;" data-f="dad">—</td>
       <td style="${cc}direction:ltr;" data-f="mom">—</td>
       <td style="${cc}" data-f="lvl">—</td>
+      <td style="${cc}" data-f="plan">—</td>
       <td style="font-weight:800;color:var(--gold);" data-f="pts">${ar(s.total_points||0)}</td>
       <td style="white-space:nowrap;"><button class="btn btn-outline btn-xs" onclick="stuOpen('${s.id}')">✏️ البيانات</button>
         <button class="btn btn-gold btn-xs" onclick="sfOpen('${s.id}')">📁 الملف</button></td></tr>`).join('')
-    :'<tr><td colspan="10"><div class="empty" style="padding:24px;"><span class="empty-icon">📭</span>مفيش نتائج</div></td></tr>';
+    :'<tr><td colspan="11"><div class="empty" style="padding:24px;"><span class="empty-icon">📭</span>مفيش نتائج</div></td></tr>';
   stSheetFill(list.map(s=>s.id), false);
 }
 // (دفعة ١٥) العمر + هواتف الأب والأم + مستوى التجويد + النقاط — من students_sheet (نفس مصدر المدير والمشرف)
-let ST_SHEET={};
+let ST_SHEET={}, ST_PLAN_TRY='';
+// ══ (دفعة ٤٣) 🎯 خطة الطالب في الجدول الطلابي — من students_sheet (plan_*) • الفترة الحالية لشعبة الطالب ══
+function splAr(n){ return String(n==null?'':n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+function splD(d){ if(!d) return ''; const p=String(d).slice(0,10).split('-'); return p.length===3?splAr((+p[2])+'/'+(+p[1])):''; }
+function splTitle(r){
+  if(!r||r.plan_pno==null) return 'مفيش فترة شغالة النهارده (مفيش دورة)';
+  const per='الفترة '+splAr(r.plan_pno)+' ('+splD(r.plan_from)+' ← '+splD(r.plan_to)+')';
+  if(!r.plan_has) return 'مفيش خطة لـ'+per+' — المعلم يعملها من «🎯 خطة الطالب»';
+  return 'خطة '+per+' • '+splAr(r.plan_targets||0)+' حلقة ليها هدف'+(r.plan_by?' • آخر تعديل: '+r.plan_by:'');
+}
+function splCell(r){
+  if(!r||r.plan_pno==null) return '<span style="color:var(--light,#8ea598);">—</span>';
+  const st=r.plan_has?'background:var(--pale,#e8f5ee);color:var(--emerald,#1e5c36);':'background:var(--red-pale,#fdf0ef);color:var(--red,#c0392b);';
+  return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap;'+st+'">'+(r.plan_has?'✅ متعملة':'❌ مش متعملة')+'</span>';
+}
 const ST_TJ_TOPIC=['مخرج الأحرف اللثوية ومخرج الجيم','التفخيم والترقيق','الهمس والقلقلة والشدة في الجيم وإتمام الحركات','الإدغام (المثلين والمتقاربين والمتجانسين) • الضاد • اللام الشمسية والقمرية','أحكام النون الساكنة والتنوين','أحكام الميم الساكنة • النون والميم المشددتين','المدود'];   // (دفعة ٢٤)
 function stAge(dob){ if(!dob) return null; const b=new Date(String(dob).slice(0,10)+'T00:00:00'); if(isNaN(b)) return null;
   const n=new Date(); let a=n.getFullYear()-b.getFullYear(); if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())) a--; return a>=0?a:null; }
@@ -665,7 +689,12 @@ async function stSheetFill(ids, force){
     set('lvl', r.tajweed_level||r.level); set('pts', ar(r.total_points||0));
     const lv=tr.querySelector('[data-f="lvl"]'); if(lv) lv.title=r.tajweed_level_no?(ST_TJ_TOPIC[r.tajweed_level_no-1]||'')+' — آخر مستوى حدّده المعلم':'';
     const s=stuById(tr.dataset.sid); if(s) s.total_points=r.total_points;
+    const pt=tr.querySelector('[data-f="plan"]'); if(pt){ pt.innerHTML=splCell(r); pt.title=splTitle(r); }   // (دفعة ٤٣)
   });
+  // (دفعة ٤٣) ملخص الخطة للي ظاهرين
+  const sm=$('st-plan-sum');
+  if(sm){ let y=0,n=0; document.querySelectorAll('#st-body tr[data-sid]').forEach(tr=>{ const r=ST_SHEET[tr.dataset.sid]; if(!r||r.plan_pno==null) return; if(r.plan_has) y++; else n++; });
+    if(y+n){ sm.textContent='🎯 الخطة: '+splAr(y)+'/'+splAr(y+n); sm.className='badge '+(n?'bg-red':'bg-green'); sm.title=n?splAr(n)+' لسه ماتعملهمش خطة الفترة الحالية':'كل الظاهرين ليهم خطة'; sm.style.display=''; } else sm.style.display='none'; }
 }
 function stSheetAuto(){
   if(document.visibilityState!=='visible') return;
@@ -1586,13 +1615,21 @@ window.pwaOpenNtf=async id=>{
   navPage('home');
 };
 
-async function changeMyPassword(){
-  const a=$('np1').value, b=$('np2').value;
-  if(a.length<6){ showToast('كلمة المرور لازم ٦ على الأقل'); return; }
+async function changeMyPassword(){   // (دفعة ٤٣) الحالية مطلوبة
+  const cur=$('np0').value, a=$('np1').value, b=$('np2').value;
+  if(!cur){ showToast('اكتب كلمة المرور الحالية'); return; }
+  if(a.length<8){ showToast('كلمة المرور الجديدة لازم ٨ على الأقل'); return; }
   if(a!==b){ showToast('كلمتين المرور مش متطابقين'); return; }
+  if(a===cur){ showToast('الجديدة زي الحالية — اكتب كلمة مختلفة'); return; }
   const btn=$('np-btn'); btn.disabled=true;
-  try{ const {error}=await db.auth.updateUser({password:a}); if(error) throw error; showToast('✅ كلمة المرور اتغيّرت'); $('np1').value=''; $('np2').value=''; }
-  catch(e){ console.warn(e); showToast('⚠️ ما اتغيّرتش — جرّب تاني'); }
+  try{
+    const { data:{ session } }=await db.auth.getSession();
+    if(!session) throw new Error('الجلسة انتهت — اعمل خروج ودخول تاني');
+    const { error:e1 }=await db.auth.signInWithPassword({ email:session.user.email, password:cur });
+    if(e1) throw new Error('كلمة المرور الحالية غلط');
+    const { error }=await db.auth.updateUser({ password:a }); if(error) throw error;
+    showToast('✅ كلمة المرور اتغيّرت'); $('np0').value=''; $('np1').value=''; $('np2').value='';
+  }catch(e){ console.warn(e); const m=String((e&&e.message)||''); showToast('⚠️ '+(/fetch|network/i.test(m)?'الشبكة مقطوعة':(/[\u0600-\u06FF]/.test(m)?m:'ما اتغيّرتش — جرّب تاني'))); }
   finally{ btn.disabled=false; }
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ ['modal-stu','modal-sf','modal-wa-action','modal-wa-detail','modal-mx'].forEach(closeModal); toggleSide(false); } });

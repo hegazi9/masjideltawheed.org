@@ -1944,6 +1944,7 @@ function rSettings(){
     +'<button class="btn btn-o" style="width:100%;" id="ph-btn" onclick="saveMyPhone()">'+ic('check','sm')+' حفظ الرقم</button>'
     +'<div style="font-size:.7rem;color:var(--light);margin-top:6px;">الرقم بيوصل للإدارة بس — عشان التواصل معاك</div></div></div>'
     +'<div class="card">'+cardH('lock','تغيير كلمة المرور')+'<div class="card-b">'
+    +'<div class="fg"><label>كلمة المرور الحالية</label><input class="in" type="password" id="np0" autocomplete="current-password" style="direction:ltr;text-align:right;"></div>'
     +'<div class="fg"><label>كلمة المرور الجديدة</label><input class="in" type="password" id="np1" autocomplete="new-password" placeholder="٦ أرقام أو حروف على الأقل" style="direction:ltr;text-align:right;"></div>'
     +'<div class="fg"><label>تأكيد كلمة المرور</label><input class="in" type="password" id="np2" autocomplete="new-password" style="direction:ltr;text-align:right;"></div>'
     +'<button class="btn btn-p" style="width:100%;" id="np-btn" onclick="changeMyPassword()">'+ic('check','sm')+' حفظ</button></div></div></div>'
@@ -1961,13 +1962,21 @@ async function saveMyPhone(){
   catch(e){ console.warn(e); showToast('⚠️ '+((e&&e.message)||'الرقم ما اتحفظش')); }
   finally{ b.disabled=false; }
 }
-async function changeMyPassword(){
-  const a=$('np1').value, b=$('np2').value;
-  if(a.length<6){ showToast('كلمة المرور لازم ٦ على الأقل'); return; }
+async function changeMyPassword(){   // (دفعة ٤٣) الحالية مطلوبة
+  const cur=$('np0').value, a=$('np1').value, b=$('np2').value;
+  if(!cur){ showToast('اكتب كلمة المرور الحالية'); return; }
+  if(a.length<6){ showToast('كلمة المرور الجديدة لازم ٦ على الأقل'); return; }
   if(a!==b){ showToast('كلمتين المرور مش متطابقين'); return; }
+  if(a===cur){ showToast('الجديدة زي الحالية — اكتب كلمة مختلفة'); return; }
   const btn=$('np-btn'); btn.disabled=true;
-  try{ const {error}=await db.auth.updateUser({password:a}); if(error) throw error; showToast('✅ كلمة المرور اتغيّرت'); $('np1').value=''; $('np2').value=''; }
-  catch(e){ console.warn(e); showToast('⚠️ ما اتغيّرتش — جرّب تاني'); }
+  try{
+    const { data:{ session } }=await db.auth.getSession();
+    if(!session) throw new Error('الجلسة انتهت — اعمل خروج ودخول تاني');
+    const { error:e1 }=await db.auth.signInWithPassword({ email:session.user.email, password:cur });
+    if(e1) throw new Error('كلمة المرور الحالية غلط');
+    const { error }=await db.auth.updateUser({ password:a }); if(error) throw error;
+    showToast('✅ كلمة المرور اتغيّرت'); $('np0').value=''; $('np1').value=''; $('np2').value='';
+  }catch(e){ console.warn(e); const m=String((e&&e.message)||''); showToast('⚠️ '+(/fetch|network/i.test(m)?'الشبكة مقطوعة':(/[\u0600-\u06FF]/.test(m)?m:'ما اتغيّرتش — جرّب تاني'))); }
   finally{ btn.disabled=false; }
 }
 // ══ 🎨 الثيمات (دفعة ٢٣) — نفس ثيمات لوحة المدير (theme.js) • بتتحفظ للحساب: set_my_theme → users.theme ══
