@@ -14,6 +14,7 @@
      • قفل RESTRICTIVE zz_emp_* (دفعة ١٣)
      • الرسائل (دفعة ١٨): رسائل أولياء الأمور للموظفة + الرد — zz_emp_sel/ins/upd على messages (mx*)
      • دفعة ٢٤: التجويد ٧ مستويات — مستوى شهري لكل دورة (tajweed_t — دمج على السيرفر) • القديم أرشيف للصيف
+     • دفعة ٤٥: خانات كلمة المرور جوه <form> لوحدها + بحث الطلاب autocomplete=off و qv() (مدير كلمات السر)
 ████████████████████████████████████████████████████████████████ -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -243,7 +244,7 @@ button{cursor:pointer;}
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <select class="inp" id="st-branch" style="width:auto;" onchange="stFillCircles();renderStudents()"></select>
             <select class="inp" id="st-circle" style="width:auto;max-width:220px;" onchange="renderStudents()"></select>
-            <input class="inp" id="st-q" style="width:190px;" placeholder="🔍 بحث بالاسم" oninput="renderStudents()">
+            <input class="inp" id="st-q" name="q-st" autocomplete="off" style="width:190px;" placeholder="🔍 بحث بالاسم" oninput="renderStudents()">
             <select class="inp" id="st-plan" style="width:auto;" onchange="renderStudents()" title="خطة الطالب للفترة الحالية"><option value="">🎯 الخطة: الكل</option><option value="no">❌ مالهمش خطة</option><option value="yes">✅ ليهم خطة</option></select>
             <label style="font-size:.76rem;color:var(--mid);display:flex;gap:5px;align-items:center;"><input type="checkbox" id="st-inactive" onchange="renderStudents()"> الموقوفين</label>
           </div>
@@ -291,13 +292,15 @@ button{cursor:pointer;}
     <div id="page-settings" class="page">
       <div class="card" style="max-width:520px;">
         <div class="card-head"><div class="card-title">🔑 تغيير كلمة المرور</div></div>
-        <div class="card-body">
-          <div class="fg"><label>كلمة المرور الحالية</label><input class="inp" id="np0" type="password" autocomplete="current-password"></div>
-          <div class="fg"><label>كلمة المرور الجديدة (٨ على الأقل)</label><input class="inp" id="np1" type="password" autocomplete="new-password"></div>
-          <div class="fg"><label>تأكيد كلمة المرور</label><input class="inp" id="np2" type="password" autocomplete="new-password"></div>
-          <button class="btn btn-primary" id="np-btn" onclick="changeMyPassword()">💾 حفظ</button>
+        <form class="card-body" id="np-form" autocomplete="on" onsubmit="return false;">
+          <!-- (دفعة ٤٥) form لوحدها + اسم الدخول مخفي: مدير كلمات السر مايحطّش اسم الدخول في خانة البحث -->
+          <input type="text" id="np-user" name="username" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="display:none;">
+          <div class="fg"><label>كلمة المرور الحالية</label><input class="inp" id="np0" name="current-password" type="password" autocomplete="current-password"></div>
+          <div class="fg"><label>كلمة المرور الجديدة (٨ على الأقل)</label><input class="inp" id="np1" name="new-password" type="password" autocomplete="new-password"></div>
+          <div class="fg"><label>تأكيد كلمة المرور</label><input class="inp" id="np2" name="confirm-password" type="password" autocomplete="new-password"></div>
+          <button type="button" class="btn btn-primary" id="np-btn" onclick="changeMyPassword()">💾 حفظ</button>
           <div style="font-size:.74rem;color:var(--light);margin-top:10px;">اسم الدخول: <b id="set-login" dir="ltr">—</b></div>
-        </div>
+        </form>
       </div>
       <!-- (دفعة ٣٦) التطبيق + إشعارات الجهاز — المحتوى من pwa.js -->
       <div class="card" style="max-width:520px;margin-top:16px;" id="pwa-card">
@@ -427,6 +430,8 @@ function closeModal(id){ const el=$(id); if(el) el.classList.remove('open'); }
 function toggleSide(o){ $('sidebar').classList.toggle('open',!!o); $('sb-shade').classList.toggle('open',!!o); }
 function ar(n){ return String(n==null?'':n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
 function arNorm(x){ return String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim(); }
+// (دفعة ٤٥) قيمة خانة بحث — لو مدير كلمات السر حط فيها اسم دخول (m-… / p1234 / …@tawheed) تتمسح وتتجاهل
+function qv(id){ const el=$(id); if(!el) return ''; const v=String(el.value||''); if(/@|tawheed|^\s*m-[a-z]|^\s*p\d{3,}\s*$/i.test(v)){ el.value=''; return ''; } return v; }
 
 let TERMS=[], CUR_TERM=null, VIEW_TERM=null;
 const TERM_GIRLS=['البنات','الملكات','الأميرات'];
@@ -627,7 +632,7 @@ function stGoBranch(b){ navPage('students'); $('st-branch').value=b; stFillCircl
 function renderStudents(){
   const body=$('st-body');
   if(!BASE_OK){ body.innerHTML='<tr><td colspan="11"><div class="empty" style="padding:24px;color:var(--red);"><span class="empty-icon">⚠️</span>البيانات ما اتحمّلتش — اعمل تحديث</div></td></tr>'; return; }
-  const b=$('st-branch').value, c=$('st-circle').value, q=arNorm($('st-q').value), inact=$('st-inactive').checked;
+  const b=$('st-branch').value, c=$('st-circle').value, q=arNorm(qv('st-q')), inact=$('st-inactive').checked;
   let list=STU.filter(s=>(inact?s.is_active===false:s.is_active!==false)&&(!b||s.bName===b)&&(!c||s.circle_id===c)&&(!q||arNorm(s.name).includes(q)));
   // (دفعة ٤٣) فلتر خطة الطالب — محتاج بيانات students_sheet الأول
   const pf=($('st-plan')||{}).value||'';
@@ -1705,7 +1710,7 @@ async function init(){
   await loadTerms(); termRenderSelect();
   const title=(ME.job_title?ME.job_title+'/ ':'')+cleanName(ME.full_name||'');
   $('sb-uname').textContent=title; $('sb-avatar').textContent=(cleanName(ME.full_name||'م').replace(/^أم\s+/,'')||'م').charAt(0);
-  $('w-hello').textContent='أهلاً، '+title; $('set-login').textContent=String(ME.username||'').replace('@tawheed.edu','');
+  $('w-hello').textContent='أهلاً، '+title; $('set-login').textContent=String(ME.username||'').replace('@tawheed.edu',''); try{ $('np-user').value=String(ME.username||''); }catch(e){}   // (دفعة ٤٥)
   await loadBase(); stFillBranches(); renderHome();
   mxLoad(false);   // (دفعة ١٨) عدّاد رسائل أولياء الأمور
 }

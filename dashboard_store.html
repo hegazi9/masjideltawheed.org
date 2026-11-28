@@ -15,6 +15,8 @@
      • لوحة الشرف: store_board — بتتحدّث كل ١٠ ثواني (أي حركة نقاط من المدير/المشرف/المنصة بتبان)
      • المنتجات: store_product_save / store_product_delete — الصور في bucket «store» (عام)
      • القراءة المباشرة: store_products بس (RLS) • الباقي RPC • قفل RESTRICTIVE zz_sto_*
+     • دفعة ٤٥: خانات كلمة المرور جوه <form> لوحدها + خانات البحث autocomplete=off و qv() — مدير كلمات السر
+       في المتصفح كان بيحط اسم الدخول في «ابحث عن منتج» فالمنتجات تختفي • شريط السلة العائم للموبايل بس
 ████████████████████████████████████████████████████████████████ -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -134,10 +136,11 @@ button{cursor:pointer;font:inherit;}
 .chip .dt{width:9px;height:9px;border-radius:50%;}
 /* ── البيع ── */
 .pos-wrap{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;}
+.pos-wrap>*,.pcard{min-width:0;}   /* (دفعة ٤٥) */
 .pos-cart{position:sticky;top:78px;margin-bottom:0;}
 .stu-box{padding:14px;overflow:visible;}
 .stu-search{display:flex;gap:8px;align-items:center;position:relative;}
-.stu-search .sq{flex:1;display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:12px;padding:0 12px;background:var(--bg);}
+.stu-search .sq{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:12px;padding:0 12px;background:var(--bg);}
 .stu-search .sq:focus-within{border-color:var(--jade);background:#fff;}
 .stu-search input{flex:1;border:none;outline:none;background:none;padding:12px 0;font-size:.95rem;min-width:0;}
 .stu-res{position:absolute;top:calc(100% + 6px);right:0;left:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);max-height:340px;overflow-y:auto;z-index:50;display:none;}
@@ -214,7 +217,7 @@ button{cursor:pointer;font:inherit;}
 .btn-checkout{display:block;width:calc(100% - 28px);margin:12px 14px 14px;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--jade),var(--emerald));color:#fff;font-weight:900;font-size:.95rem;box-shadow:0 4px 14px rgba(30,92,54,.3);}
 .btn-checkout:disabled{background:#cfd8d2;box-shadow:none;cursor:not-allowed;}
 .cart-bar{display:none;position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:120;background:var(--forest);color:#fff;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.28);}
-.cart-bar.show{display:flex;}
+@media(max-width:900px){ .cart-bar.show{display:flex;} }   /* (دفعة ٤٥) الكمبيوتر عنده السلة الجانبية */
 .cart-bar .cb-t{flex:1;font-weight:800;font-size:.85rem;}
 .cart-bar .cb-t small{display:block;font-weight:600;opacity:.8;font-size:.7rem;}
 /* إيصال التأكيد */
@@ -333,7 +336,7 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
   .topbar{padding:0 12px;}
   #term-sel{max-width:140px;font-size:.7rem;}
   .bnav{display:block;}
-  .pos-wrap{grid-template-columns:1fr;}
+  .pos-wrap{grid-template-columns:minmax(0,1fr);}
   .pos-cart{display:none;}
   html{font-size:17px;}
   .inp,.stu-search input{font-size:16px;}
@@ -343,9 +346,10 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
   .form-grid-2{grid-template-columns:1fr;}
   .stats-row{grid-template-columns:1fr 1fr;}
   .stat-val{font-size:1.25rem;}
-  .pgrid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .pname{font-size:.8rem;}
   .pprice .n{font-size:1.2rem;}
+  .stepper b{font-size:.78rem;white-space:nowrap;} .stepper button{width:34px;}   /* (دفعة ٤٥) */
   .shop-bar .inp{width:100%;}
   .stu-sel{padding:12px;gap:10px;}
   .stu-av{width:44px;height:44px;font-size:1.2rem;}
@@ -397,13 +401,13 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
           <div class="chips" id="pos-br" style="margin-bottom:12px;"></div>
           <div class="card stu-box">
             <div class="stu-search">
-              <div class="sq"><span>🔍</span><input id="stu-q" placeholder="اكتب اسم الطالب أو الطالبة…" autocomplete="off" oninput="stuSearch()" onfocus="stuSearch()" onkeydown="stuKey(event)"></div>
+              <div class="sq"><span>🔍</span><input id="stu-q" name="q-stu" placeholder="اكتب اسم الطالب أو الطالبة…" autocomplete="off" oninput="stuSearch()" onfocus="stuSearch()" onkeydown="stuKey(event)"></div>
               <button class="btn btn-outline btn-sm" onclick="stuBrowse()" title="كل الأسماء">📋 الأسماء</button>
               <div class="stu-res" id="stu-res"></div>
             </div>
             <div id="stu-card"><div style="font-size:.76rem;color:var(--light);margin-top:10px;">اختار الطالب الأول — وبعدين أضف المنتجات للسلة</div></div>
           </div>
-          <div class="shop-bar"><div class="chips" id="pos-cats"></div><input class="inp" id="pos-q" placeholder="🔍 ابحث عن منتج" oninput="posRender()"></div>
+          <div class="shop-bar"><div class="chips" id="pos-cats"></div><input class="inp" id="pos-q" name="q-pos" autocomplete="off" placeholder="🔍 ابحث عن منتج" oninput="posRender()"></div>
           <div class="pgrid" id="pos-grid"><div class="empty" style="grid-column:1/-1;"><span class="empty-icon">⏳</span>جاري التحميل…</div></div>
         </div>
         <aside class="card pos-cart" id="pos-cart"></aside>
@@ -444,7 +448,7 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
             <select class="inp" id="pm-st" style="width:auto;" onchange="pmRender()">
               <option value="">كل الحالات</option><option value="on">ظاهر للبيع</option><option value="off">مخفي</option><option value="low">قرّب يخلص (٥ أو أقل)</option><option value="out">نفد</option>
             </select>
-            <input class="inp" id="pm-q" style="width:180px;" placeholder="🔍 اسم المنتج" oninput="pmRender()">
+            <input class="inp" id="pm-q" name="q-pm" autocomplete="off" style="width:180px;" placeholder="🔍 اسم المنتج" oninput="pmRender()">
             <button class="btn btn-gold" onclick="pfOpen()">➕ منتج جديد</button>
           </div>
         </div>
@@ -464,7 +468,7 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
               <option value="today">النهارده</option><option value="yday">امبارح</option><option value="week">آخر ٧ أيام</option><option value="term">الدورة المعروضة</option><option value="custom">فترة محددة…</option>
             </select>
             <span id="sl-custom" style="display:none;gap:6px;align-items:center;"><input class="inp" type="date" id="sl-from" style="width:auto;" onchange="slLoad()"> ← <input class="inp" type="date" id="sl-to" style="width:auto;" onchange="slLoad()"></span>
-            <input class="inp" id="sl-q" style="width:170px;" placeholder="🔍 اسم الطالب" oninput="slRender()">
+            <input class="inp" id="sl-q" name="q-sl" autocomplete="off" style="width:170px;" placeholder="🔍 اسم الطالب" oninput="slRender()">
             <button class="btn btn-ghost btn-sm" onclick="slLoad()" title="تحديث">🔄</button>
           </div>
         </div>
@@ -483,12 +487,14 @@ body.tv .stat-card{background:rgba(255,255,255,.96);}
         </div>
         <div class="card">
           <div class="card-head"><div class="card-title">🔑 تغيير كلمة المرور</div></div>
-          <div class="card-body">
-            <div class="fg"><label>كلمة المرور الحالية</label><input class="inp" id="np0" type="password" autocomplete="current-password"></div>
-            <div class="fg"><label>كلمة المرور الجديدة (٨ على الأقل)</label><input class="inp" id="np1" type="password" autocomplete="new-password"></div>
-            <div class="fg"><label>تأكيد كلمة المرور</label><input class="inp" id="np2" type="password" autocomplete="new-password"></div>
-            <button class="btn btn-primary" id="np-btn" onclick="changeMyPassword()">💾 حفظ</button>
-          </div>
+          <form class="card-body" id="np-form" autocomplete="on" onsubmit="return false;">
+            <!-- (دفعة ٤٥) form لوحدها + اسم الدخول مخفي: مدير كلمات السر مايحطّش اسم الدخول في خانات البحث -->
+            <input type="text" id="np-user" name="username" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="display:none;">
+            <div class="fg"><label>كلمة المرور الحالية</label><input class="inp" id="np0" name="current-password" type="password" autocomplete="current-password"></div>
+            <div class="fg"><label>كلمة المرور الجديدة (٨ على الأقل)</label><input class="inp" id="np1" name="new-password" type="password" autocomplete="new-password"></div>
+            <div class="fg"><label>تأكيد كلمة المرور</label><input class="inp" id="np2" name="confirm-password" type="password" autocomplete="new-password"></div>
+            <button type="button" class="btn btn-primary" id="np-btn" onclick="changeMyPassword()">💾 حفظ</button>
+          </form>
         </div>
       </div>
       <!-- (دفعة ٣٦) تطبيق الموبايل — المحتوى من pwa.js -->
@@ -610,6 +616,8 @@ function _rnd(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return 
 function ar(n){ return String(n==null?'':n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
 function fmtN(n){ return (Number(n)||0).toLocaleString('ar-EG'); }
 function arNorm(x){ return String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim(); }
+// (دفعة ٤٥) قيمة خانة بحث — لو مدير كلمات السر حط فيها اسم دخول (m-… / p1234 / …@tawheed) تتمسح وتتجاهل
+function qv(id){ const el=$(id); if(!el) return ''; const v=String(el.value||''); if(/@|tawheed|^\s*m-[a-z]|^\s*p\d{3,}\s*$/i.test(v)){ el.value=''; return ''; } return v; }
 function toInt(v){ const s=String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if(!/^-?\d+$/.test(s)) return null; return parseInt(s,10); }
 function errMsg(e){ const m=String((e&&(e.message||e.error_description||e.error))||e||''); if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'الشبكة مقطوعة — تأكد من الاتصال'; if(/jwt|expired|401/i.test(m)) return 'الجلسة انتهت — اعمل خروج ودخول تاني'; return m||'حصل خطأ — جرّب تاني'; }
 async function secureLogout(){
@@ -723,7 +731,7 @@ function posBr(id){ POS.br=id; if(POS.sel&&id&&POS.sel.branch_id!==id) posClearS
 function posCat(c){ POS.cat=c; posRender(); }
 function stuList(){ const b=POS.br; return STU.filter(s=>!b||s.branch_id===b); }
 function stuSearch(force){
-  const box=$('stu-res'), q=arNorm($('stu-q').value);
+  const box=$('stu-res'), q=arNorm(qv('stu-q'));
   if(!STU_OK){ box.innerHTML='<div class="empty" style="padding:14px;color:var(--red);">⚠️ الأسماء ما اتحمّلتش — <button class="btn btn-xs btn-outline" onclick="event.stopPropagation();loadStudents().then(()=>stuSearch(true))">إعادة المحاولة</button></div>'; box.classList.add('open'); return; }
   if(!q&&!force){ stuClose(); return; }
   let L=stuList(); if(q) L=L.filter(s=>arNorm(s.name).includes(q));
@@ -788,7 +796,7 @@ function posRender(){
     +CATS.map(c=>{ const n=vis.filter(p=>p.category===c[0]).length; return n?'<button class="chip'+(POS.cat===c[0]?' on':'')+'" onclick="posCat(\''+c[0]+'\')">'+c[2]+' '+c[1]+' ('+ar(n)+')</button>':''; }).join('');
   const box=$('pos-grid');
   if(!PROD_OK&&!PROD.length){ box.innerHTML='<div class="empty" style="grid-column:1/-1;color:var(--red);"><span class="empty-icon">⚠️</span>المنتجات ما اتحمّلتش — <button class="btn btn-xs btn-outline" onclick="loadProducts().then(posRender)">إعادة المحاولة</button></div>'; cartRender(); return; }
-  const q=arNorm($('pos-q').value);
+  const q=arNorm(qv('pos-q'));
   let L=vis.filter(p=>(!POS.cat||p.category===POS.cat)&&(!q||arNorm(p.name).includes(q)||arNorm(p.description).includes(q)));
   L.sort((a,b)=>((+b.stock>0)-(+a.stock>0))||((a.sort_order||0)-(b.sort_order||0))||String(b.created_at).localeCompare(String(a.created_at)));
   const hot=hotIds(POS.sel?POS.sel.branch_id:POS.br), S=POS.sel;
@@ -1028,7 +1036,7 @@ function pmRender(){
   const brSel=$('pm-br');
   if(SM.branches.length>1){ const v=brSel.value; brSel.style.display=''; brSel.innerHTML='<option value="">كل شُعبي</option>'+SM.branches.map(b=>'<option value="'+b.id+'"'+(v===b.id?' selected':'')+'>'+esc(b.name)+'</option>').join(''); }
   else brSel.style.display='none';
-  const br=brSel.value, stf=$('pm-st').value, q=arNorm($('pm-q').value);
+  const br=brSel.value, stf=$('pm-st').value, q=arNorm(qv('pm-q'));
   const base=PROD.filter(p=>!br||(p.branch_ids||[]).includes(br));
   $('pm-cats').innerHTML='<button class="chip'+(!PM.cat?' on':'')+'" onclick="pmCat(\'\')">🛍️ الكل ('+ar(base.length)+')</button>'
     +CATS.map(c=>'<button class="chip'+(PM.cat===c[0]?' on':'')+'" onclick="pmCat(\''+c[0]+'\')">'+c[2]+' '+c[1]+' ('+ar(base.filter(p=>p.category===c[0]).length)+')</button>').join('');
@@ -1182,7 +1190,7 @@ async function slLoad(){
 function slRender(){
   const box=$('sl-list');
   if(SL.err||!SL.rows){ box.innerHTML='<div class="empty" style="color:var(--red);"><span class="empty-icon">⚠️</span>السجل ما اتحمّلش — <button class="btn btn-xs btn-outline" onclick="slLoad()">إعادة المحاولة</button></div>'; $('sl-stats').innerHTML=''; return; }
-  const q=arNorm($('sl-q').value), L=SL.rows.filter(o=>!q||arNorm(o.student).includes(q));
+  const q=arNorm(qv('sl-q')), L=SL.rows.filter(o=>!q||arNorm(o.student).includes(q));
   const live=L.filter(o=>!o.refunded);
   $('sl-stats').innerHTML='<div class="stat-card"><span class="stat-icon">🧾</span><div class="stat-val">'+fmtN(live.length)+'</div><div class="stat-lbl">عملية</div></div>'
     +'<div class="stat-card blue"><span class="stat-icon">🛍️</span><div class="stat-val">'+fmtN(live.reduce((a,o)=>a+(+o.items_count||0),0))+'</div><div class="stat-lbl">قطعة</div></div>'
@@ -1277,6 +1285,7 @@ async function init(){
   const nm=cleanName(ME.full_name||'');
   $('sb-uname').textContent=nm||'—'; $('sb-avatar').textContent=(nm.replace(/^فريق\s+النقاط\s*[—-]?\s*/,'')||nm||'م').charAt(0);
   $('sb-urole').textContent=ME.role==='admin'?'المدير — سوق النقاط':'فريق منصة النقاط';
+  try{ $('np-user').value=String(ME.username||''); }catch(e){}   // (دفعة ٤٥)
   try{ const {data,error}=await db.rpc('store_me'); if(error) throw error; SM=data||SM;
     SM.branches=(SM.branches||[]).sort((a,b)=>BR_ORDER.indexOf(a.name)-BR_ORDER.indexOf(b.name)); }
   catch(e){ loadWarn(e); }
